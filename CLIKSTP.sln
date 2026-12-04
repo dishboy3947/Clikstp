@@ -27,6 +27,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{39AB06A2-EF1
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Clikstp.XPlane", "src\Clikstp.XPlane\Clikstp.XPlane.csproj", "{F6885005-37BB-4D10-8B15-8F455A88A7B3}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{29A28035-8AA2-4310-B6F6-89E6B08A42D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Clikstp.DocGen", "tools\Clikstp.DocGen\Clikstp.DocGen.csproj", "{6030147B-F77C-4736-B46C-A0DE592902C6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -77,11 +81,16 @@ Global
 		{F6885005-37BB-4D10-8B15-8F455A88A7B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F6885005-37BB-4D10-8B15-8F455A88A7B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F6885005-37BB-4D10-8B15-8F455A88A7B3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6030147B-F77C-4736-B46C-A0DE592902C6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6030147B-F77C-4736-B46C-A0DE592902C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6030147B-F77C-4736-B46C-A0DE592902C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6030147B-F77C-4736-B46C-A0DE592902C6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{F6885005-37BB-4D10-8B15-8F455A88A7B3} = {39AB06A2-EF1F-44E2-8B2F-39346ACBB19A}
+		{6030147B-F77C-4736-B46C-A0DE592902C6} = {29A28035-8AA2-4310-B6F6-89E6B08A42D6}
 	EndGlobalSection
 EndGlobal

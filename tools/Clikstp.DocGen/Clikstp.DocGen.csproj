@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Writes the user guide's reference pages (user-guide/reference/*.md) from the app's own data, with the app's own
+    loaders: the shipped tools.json, the avionics catalog, the settings template, and the coverage report. Run by
+    tools/docs.ps1 and by the docs workflow before Zensical builds the site. No sim or device code.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Clikstp.DocGen</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Clikstp.Core\Clikstp.Core.csproj" />
+    <ProjectReference Include="..\..\src\Clikstp.Config\Clikstp.Config.csproj" />
+  </ItemGroup>
+
+</Project>

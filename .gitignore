@@ -1,9 +1,5 @@
-# --- .NET build output ---
 bin/
 obj/
-artifacts/
-TestResults/
-*.nupkg
 *.user
 .vs/
 simvarlog-*.txt
@@ -20,34 +16,6 @@ xplane-panel/
 # Release builds (installer\build-release.ps1).
 artifacts/
 
-# --- Editors / IDEs ---
-.vs/
-*.user
-*.suo
-*.DotSettings.user
-.idea/
-.vscode/*
-
-# --- Windows / macOS clutter ---
-Thumbs.db
-desktop.ini
-.DS_Store
-
-# --- Logs and local run output ---
-*.log
-simvarlog-*.txt
-
-# --- Firmware build output (the keymap source is committed) ---
-*.bin
-*.hex
-*.uf2
-
-# --- Code signing, if you ever add it ---
-*.pfx
-*.snk
-
-# --- Kept in their own repos, or built output ---
-community-export/
-wasm/
-xplane-panel/
-msfs-panel/           # see the note below
+# The user guide's generated Reference pages (tools/Clikstp.DocGen; tools/docs.ps1 makes them) and Zensical's cache.
+user-guide/reference/
+.cache/

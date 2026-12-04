@@ -1,0 +1,53 @@
+# Builds the user guide (user-guide/ + the generated Reference pages) and publishes it to GitHub Pages.
+# One-time setup: the repository's Settings > Pages > Build and deployment > Source: "GitHub Actions".
+name: User guide
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - user-guide/**
+      - zensical.toml
+      - tools/Clikstp.DocGen/**
+      - src/Clikstp.App/defaults/**
+      - src/Clikstp.Config/**
+      - src/Clikstp.Core/**
+      - data/avionics/**
+      - docs/coverage/**
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/configure-pages@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Generate the Reference pages
+        run: dotnet run --project tools/Clikstp.DocGen
+      - uses: actions/setup-python@v6
+        with:
+          python-version: 3.x
+      # Pinned so a new Zensical can't change the site unannounced; raise it deliberately.
+      - run: pip install zensical==0.1.5
+      - run: zensical build --clean
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: artifacts/user-guide-site
+      - uses: actions/deploy-pages@v5
+        id: deployment
