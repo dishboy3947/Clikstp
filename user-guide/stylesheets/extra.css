@@ -1,0 +1,22 @@
+/* The pad diagrams on the Pad keys page. */
+.md-typeset table.clikstp-pad {
+  display: table;
+  border-collapse: separate;
+  border-spacing: 0.4rem;
+  margin: 1rem 0;
+}
+.md-typeset table.clikstp-pad td {
+  width: 5.5rem;
+  height: 4.2rem;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.4rem;
+  background: var(--md-code-bg-color);
+  font-weight: 700;
+}
+.md-typeset table.clikstp-pad .key-number {
+  font-size: 0.7em;
+  font-weight: 400;
+  color: var(--md-default-fg-color--light);
+}

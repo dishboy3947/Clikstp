@@ -39,6 +39,13 @@ the MSFS 2024 bridge and toolbar panel in the sim's Community folder (or a folde
 panel plugin in X-Plane 12, and can start CLIKSTP with MSFS or with Windows. Building a release, and what the installer does in detail:
 [installer/README.md](installer/README.md).
 
+## User guide
+
+The user guide is a website built from [user-guide/](user-guide/) with [Zensical](https://zensical.org), published to
+GitHub Pages by `.github/workflows/docs.yml`. Its Reference pages (tools, pad keys, avionics, settings) are generated
+from the app's own data by `tools/Clikstp.DocGen`, so they can't drift from what ships. Preview it locally with
+`.\tools\docs.ps1` (needs `pip install zensical==0.1.5`).
+
 ## Build and run
 
 Prerequesites for building
