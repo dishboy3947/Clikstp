@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xUnit v3 tests. From the solution folder: dotnet test tests/Clikstp.Core.Tests (some tests read data/ and src/ files from the repository). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Clikstp.Core.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Clikstp.Core\Clikstp.Core.csproj" />
+    <ProjectReference Include="..\..\src\Clikstp.Audio\Clikstp.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Clikstp.Config\Clikstp.Config.csproj" />
+    <ProjectReference Include="..\..\src\Clikstp.XPlane\Clikstp.XPlane.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The recon tool needs SimConnect, so only its pure logic is compiled in here. -->
+    <Compile Include="..\..\src\Clikstp.Recon\ChangeFilter.cs" Link="Linked\ChangeFilter.cs" />
+    <!-- The tray's words and menu, and the one-copy guard; the Windows plumbing around them stays in the app. -->
+    <Compile Include="..\..\src\Clikstp.App\Tray\TrayModel.cs" Link="Linked\TrayModel.cs" />
+    <Compile Include="..\..\src\Clikstp.App\Tray\SingleInstance.cs" Link="Linked\SingleInstance.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.2" />
+  </ItemGroup>
+
+</Project>

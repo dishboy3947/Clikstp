@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The local web API: status, live events, config editing and virtual pad input, on 127.0.0.1 only. It talks to the
+    app through IAppApi, so it knows nothing about MSFS or the pad and its tests need neither. Kestrel comes from the
+    ASP.NET Core shared framework that ships with .NET 8: no extra packages.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Clikstp.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The status page, served at / from the assembly itself. Plain files: edit and rebuild, no tooling. -->
+    <EmbeddedResource Include="wwwroot\*" LogicalName="ui/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Clikstp.Core\Clikstp.Core.csproj" />
+    <ProjectReference Include="..\Clikstp.Config\Clikstp.Config.csproj" />
+  </ItemGroup>
+
+</Project>

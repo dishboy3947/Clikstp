@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Clikstp.Msfs</RootNamespace>
+  </PropertyGroup>
+
+  <!-- With MSFS (Windows): the SDK's SimConnect, which is 64-bit only. -->
+  <PropertyGroup Condition="'$(ClikstpMsfs)' == 'true'">
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- Derived from SimConnectLibDir in Directory.Build.props. Override only if your layout differs. -->
+    <SimConnectNativeDll Condition="'$(SimConnectNativeDll)' == ''">$(SimConnectLibDir)/SimConnect.dll</SimConnectNativeDll>
+    <SimConnectManagedDll Condition="'$(SimConnectManagedDll)' == ''">$(SimConnectLibDir)/managed/Microsoft.FlightSimulator.SimConnect.dll</SimConnectManagedDll>
+  </PropertyGroup>
+
+  <!--
+    SimConnect, from the MSFS 2024 SDK on the build machine: both DLLs are copied next to the exe and go out with the
+    binary releases (unmodified, as Little Navmap and most MSFS tools ship it), so users need no SDK. They are never
+    committed to the repository or put in a source zip (.gitignore). At run time SimConnectLibrary loads them from
+    there, or from an SDK named in settings.json (msfs.simConnect), MSFS2024_SDK, or C:\MSFS 2024 SDK.
+    See THIRD-PARTY-NOTICES.md.
+  -->
+  <ItemGroup Condition="'$(ClikstpMsfs)' == 'true'">
+    <Reference Include="Microsoft.FlightSimulator.SimConnect">
+      <HintPath>$(SimConnectManagedDll)</HintPath>
+      <Private>true</Private>
+    </Reference>
+
+    <!-- The managed DLL calls the native SimConnect.dll, so it sits next to the exe too. -->
+    <None Include="$(SimConnectNativeDll)" Condition="Exists('$(SimConnectNativeDll)')">
+      <Link>SimConnect.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- Without MSFS (macOS, Linux): a do-nothing stand-in, so this project still compiles; the app never starts it. -->
+  <ItemGroup Condition="'$(ClikstpMsfs)' != 'true'">
+    <ProjectReference Include="../SimConnect.Stub/SimConnect.Stub.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Clikstp.Core/Clikstp.Core.csproj" />
+  </ItemGroup>
+
+  <!-- A clear message instead of a wall of missing-type errors when the SDK isn't where Directory.Build.props says. -->
+  <Target Name="CheckSimConnect" BeforeTargets="ResolveAssemblyReferences" Condition="'$(ClikstpMsfs)' == 'true' and !Exists('$(SimConnectManagedDll)')">
+    <Error Text="MSFS SimConnect not found at $(SimConnectManagedDll). Set SimConnectLibDir in Directory.Build.props to your MSFS 2024 SDK's 'SimConnect SDK\lib' folder, or build without MSFS support: dotnet build -p:ClikstpMsfs=false" />
+  </Target>
+
+</Project>

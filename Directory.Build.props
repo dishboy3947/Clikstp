@@ -1,0 +1,23 @@
+<Project>
+
+  <PropertyGroup>
+    <!--
+      Where the MSFS 2024 SDK's SimConnect folder lives on your machine (Windows). It must contain
+      managed\Microsoft.FlightSimulator.SimConnect.dll and SimConnect.dll. Found from the MSFS2024_SDK variable the SDK
+      installer sets, else its default folder; or pass it:  dotnet build -p:SimConnectLibDir="D:\MSFS 2024 SDK\SimConnect SDK\lib"
+      Both DLLs are copied next to the built exe and go out with binary releases; never commit them (.gitignore).
+    -->
+    <SimConnectLibDir Condition="'$(SimConnectLibDir)' == '' and '$(MSFS2024_SDK)' != ''">$(MSFS2024_SDK)\SimConnect SDK\lib</SimConnectLibDir>
+    <SimConnectLibDir Condition="'$(SimConnectLibDir)' == ''">C:\MSFS 2024 SDK\SimConnect SDK\lib</SimConnectLibDir>
+
+    <!--
+      ClikstpMsfs: build with MSFS support (SimConnect). On by default when building on Windows for Windows; off on
+      macOS and Linux, and when publishing for them (-r osx-arm64, osx-x64, linux-x64), where the app drives X-Plane
+      only. Force it either way with -p:ClikstpMsfs=true or false.
+    -->
+    <ClikstpMsfs Condition="'$(ClikstpMsfs)' == '' and $([MSBuild]::IsOSPlatform('Windows')) and ('$(RuntimeIdentifier)' == '' or $(RuntimeIdentifier.StartsWith('win')))">true</ClikstpMsfs>
+    <ClikstpMsfs Condition="'$(ClikstpMsfs)' == ''">false</ClikstpMsfs>
+    <DefineConstants Condition="'$(ClikstpMsfs)' == 'true'">$(DefineConstants);CLIKSTP_MSFS</DefineConstants>
+  </PropertyGroup>
+
+</Project>

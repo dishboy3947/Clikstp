@@ -1,0 +1,1206 @@
+{
+  // Which pad control number is which encoder. Use the console monitor output to confirm.
+  "controls": {
+    "left": 0,
+    "right": 1,
+    "big": 2
+  },
+
+  // "speak" sets how a tool's name is pronounced. Plain respelling works ("Kom one"), and so does SSML markup,
+  // which is used when the text contains a tag (the <speak> wrapper is added for you). Use single quotes inside
+  // the JSON string, for example:
+  //   "speak": "<phoneme alphabet='ipa' ph='kɑm'>Com</phoneme> one"       exact sounds (IPA)
+  //   "speak": "<say-as interpret-as='characters'>GNS</say-as> five thirty"   spelled out letter by letter
+  //   "speak": "Altimeter <break time='200ms'/>"                            a pause
+
+  // The big encoder cycles through the tools below, in this order. Tools that list "requires"
+  // only appear when the loaded aircraft has those input events (B: variables); "L:NAME" asks for an L-var,
+  // "L:NAME==1" / "L:NAME!=1" for its value. Tools with "unit" follow the avionics catalog (see below).
+  // "vars" + {name} let similar tools share text.
+  // "aircraft" limits a tool to some aircraft, matched against the loaded aircraft's path (X-Plane's .acf, MSFS's
+  // aircraft folder): [ "Cessna_172SP_G1000.acf" ] is found anywhere in the path, * is a wildcard ("*Baron*"),
+  // "!name" leaves an aircraft out. The tool editor's "Add this aircraft" button fills it in for the loaded one.
+  // Which sim a tool is for comes from its actions: cmd: / dref: ones are X-Plane, the others MSFS (the "xp-" in
+  // the ids is only a naming habit).
+  //
+  // Action strings:
+  //   event:NAME           fire a SimConnect client event
+  //   event:NAME@123       the same, with a data value
+  //   input:NAME=value     write an MSFS input event (B: variable)
+  //   page:next            switch this tool to its next page
+  // X-Plane 12 (see the X-Plane section at the end):
+  //   cmd:NAME             run an X-Plane command once            cmd:sim/radios/com1_standy_flip
+  //   cmd-begin:NAME / cmd-end:NAME   hold a command down / let go (press / release)
+  //   dref:NAME=value      write a dataref ([n] for an array element)
+  //   dref-step:NAME=0.1   nudge a dataref (0..1, or amount:min:max);  dref-toggle:NAME  flip it between 0 and 1
+  //
+  //   event:NAME*10        any event:, hvar: or cmd: action sent several times per click (2..100): a coarse step
+  //                        from a fine one, like ten HEADING_BUG_INCs for 10 degrees
+  //
+  // The FD (flight director) layer: double-tap or hold key 5 on the pad. Tools with "layer": "fd" are the ones the
+  // big encoder visits there (and only there); the normal tools come back when you leave it. "fdKeys" (after the
+  // tools) says what the 14 keys do in that layer: autopilot and flight director modes.
+  //
+  // Rules learned on the bench:
+  //   * Never write 0 to a rotary input event. It acts as a counter-clockwise click.
+  //   * Send +1 / -1 for turns. Buttons that toggle (AS530_C_V) fire on any write, so send one 1.
+  //   * "release" is optional. Add one only for buttons that need a press and a release.
+
+  "tools": [
+    {
+      "id": "com1",
+      "label": "COM 1",
+      "speak": "Com one",
+      "readout": "com1",
+      "left": {
+        "cw": "event:COM_RADIO_WHOLE_INC",
+        "ccw": "event:COM_RADIO_WHOLE_DEC",
+        "press": "event:COM_STBY_RADIO_SWAP"
+      },
+      "right": {
+        "cw": "event:COM_RADIO_FRACT_INC",
+        "ccw": "event:COM_RADIO_FRACT_DEC",
+        "press": "event:COM_STBY_RADIO_SWAP"
+      }
+    },
+    {
+      "id": "com2",
+      "label": "COM 2",
+      "speak": "Com two",
+      "readout": "com2",
+      "left": {
+        "cw": "event:COM2_RADIO_WHOLE_INC",
+        "ccw": "event:COM2_RADIO_WHOLE_DEC",
+        "press": "event:COM2_RADIO_SWAP"
+      },
+      "right": {
+        "cw": "event:COM2_RADIO_FRACT_INC",
+        "ccw": "event:COM2_RADIO_FRACT_DEC",
+        "press": "event:COM2_RADIO_SWAP"
+      }
+    },
+    {
+      "id": "nav1",
+      "label": "NAV 1",
+      "speak": "<phoneme alphabet='ipa' ph='næv'>Nav</phoneme> one",
+      "readout": "nav1",
+      "left": {
+        "cw": "event:NAV1_RADIO_WHOLE_INC",
+        "ccw": "event:NAV1_RADIO_WHOLE_DEC",
+        "press": "event:NAV1_RADIO_SWAP"
+      },
+      "right": {
+        "cw": "event:NAV1_RADIO_FRACT_INC",
+        "ccw": "event:NAV1_RADIO_FRACT_DEC",
+        "press": "event:NAV1_RADIO_SWAP"
+      }
+    },
+    {
+      "id": "nav2",
+      "label": "NAV 2",
+      "speak": "<phoneme alphabet='ipa' ph='næv'>Nav</phoneme> two",
+      "readout": "nav2",
+      "left": {
+        "cw": "event:NAV2_RADIO_WHOLE_INC",
+        "ccw": "event:NAV2_RADIO_WHOLE_DEC",
+        "press": "event:NAV2_RADIO_SWAP"
+      },
+      "right": {
+        "cw": "event:NAV2_RADIO_FRACT_INC",
+        "ccw": "event:NAV2_RADIO_FRACT_DEC",
+        "press": "event:NAV2_RADIO_SWAP"
+      }
+    },
+
+    // Transponder: four digits on two knobs, so two pages. Page 1 is the 1000s and 100s digits,
+    // page 2 the 10s and 1s. Left press flips the page; right press is IDENT.
+    {
+      "id": "xpdr",
+      "label": "XPDR",
+      "speak": "Transponder",
+      "readout": "xpdr",
+      "pages": [
+        {
+          "left": {
+            "cw": "event:XPNDR_1000_INC",
+            "ccw": "event:XPNDR_1000_DEC",
+            "press": "page:next"
+          },
+          "right": {
+            "cw": "event:XPNDR_100_INC",
+            "ccw": "event:XPNDR_100_DEC",
+            "press": "event:XPNDR_IDENT_TOGGLE"
+          }
+        },
+        {
+          "left": {
+            "cw": "event:XPNDR_10_INC",
+            "ccw": "event:XPNDR_10_DEC",
+            "press": "page:next"
+          },
+          "right": {
+            "cw": "event:XPNDR_1_INC",
+            "ccw": "event:XPNDR_1_DEC",
+            "press": "event:XPNDR_IDENT_TOGGLE"
+          }
+        }
+      ]
+    },
+
+    // Altimeter setting, through the sim's generic Kohlsman events, which work in every aircraft captured so far
+    // (2026-10-26: the knob animating isn't needed). Both small encoders do the same; press = set
+    // standard pressure (BAROMETRIC). The second line shows the setting in inHg and mbar.
+    {
+      "id": "altimeter",
+      "label": "Altimeter",
+      "speak": "Altimeter",
+      "readout": "altimeter1",
+      "left": {
+        "cw": "event:KOHLSMAN_INC",
+        "ccw": "event:KOHLSMAN_DEC",
+        "press": "event:BAROMETRIC"
+      },
+      "right": {
+        "cw": "event:KOHLSMAN_INC",
+        "ccw": "event:KOHLSMAN_DEC",
+        "press": "event:BAROMETRIC"
+      }
+    },
+
+    // Second (standby / backup) altimeter: the same events with the altimeter's index. Shown when the aircraft has
+    // a second altimeter knob (INSTRUMENT_ALTIMETER_2: Black Square Baron, Bonanza and TBM 850, Asobo DA40, DHC-6).
+    // Bench-tested 2026-10-27: moves the standby altimeter, not the main one.
+    {
+      "id": "altimeter-2",
+      "label": "Altimeter 2",
+      "speak": "Altimeter two",
+      "readout": "altimeter2",
+      "requires": [ "INSTRUMENT_ALTIMETER*_2" ],
+      "left": {
+        "cw": "event:KOHLSMAN_INC@2",
+        "ccw": "event:KOHLSMAN_DEC@2"
+      },
+      "right": {
+        "cw": "event:KOHLSMAN_INC@2",
+        "ccw": "event:KOHLSMAN_DEC@2"
+      }
+    },
+
+    // Cabin light. The input event is a level from 0 to 1, not a click knob, so the encoders use "step:", which
+    // reads the level and nudges it. Left = coarse (10%), right = fine (1%). Left press = off, right press = full.
+    {
+      "id": "cabin-light",
+      "label": "Cabin light",
+      "speak": "Cabin light",
+      "requires": [ "LIGHTING_CABIN_LIGHT_INTENSITY" ],
+      "left": {
+        "cw": "step:LIGHTING_CABIN_LIGHT_INTENSITY=0.1",
+        "ccw": "step:LIGHTING_CABIN_LIGHT_INTENSITY=-0.1",
+        "press": "input:LIGHTING_CABIN_LIGHT_INTENSITY=0"
+      },
+      "right": {
+        "cw": "step:LIGHTING_CABIN_LIGHT_INTENSITY=0.01",
+        "ccw": "step:LIGHTING_CABIN_LIGHT_INTENSITY=-0.01",
+        "press": "input:LIGHTING_CABIN_LIGHT_INTENSITY=1"
+      }
+    },
+
+    // Panel light. Assumed to be a 0..1 level like the cabin light, so the same controls apply.
+    {
+      "id": "panel-light",
+      "label": "Panel light",
+      "speak": "Panel light",
+      "requires": [ "LIGHTING_PANEL_LIGHT_INTENSITY" ],
+      "left": {
+        "cw": "step:LIGHTING_PANEL_LIGHT_INTENSITY=0.1",
+        "ccw": "step:LIGHTING_PANEL_LIGHT_INTENSITY=-0.1",
+        "press": "input:LIGHTING_PANEL_LIGHT_INTENSITY=0"
+      },
+      "right": {
+        "cw": "step:LIGHTING_PANEL_LIGHT_INTENSITY=0.01",
+        "ccw": "step:LIGHTING_PANEL_LIGHT_INTENSITY=-0.01",
+        "press": "input:LIGHTING_PANEL_LIGHT_INTENSITY=1"
+      }
+    },
+
+    // The same two lights in aircraft built on Asobo's lighting templates, which number their lights instead:
+    // LIGHTING_PANEL_1 and LIGHTING_CABIN_1 (Asobo 172 and DA40, COWS DA40, Carenado 182RG and PA-28). Recon saw the
+    // PA-28's LIGHTING_CABIN_1 at 100, so these are taken as 0..100 levels: left = coarse (10), right = fine (1),
+    // left press = off, right press = full. Bench-tested 2026-10-27 (0..100 confirmed). If a light only switches on and off in some aircraft,
+    // the knob will just toggle it there. Shown only when the 0..1 tools above don't apply.
+    {
+      "id": "cabin-light-template",
+      "label": "Cabin light",
+      "speak": "Cabin light",
+      "requires": [ "LIGHTING_CABIN_1", "!LIGHTING_CABIN_LIGHT_INTENSITY" ],
+      "left": {
+        "cw": "step:LIGHTING_CABIN_1=10:0:100",
+        "ccw": "step:LIGHTING_CABIN_1=-10:0:100",
+        "press": "input:LIGHTING_CABIN_1=0"
+      },
+      "right": {
+        "cw": "step:LIGHTING_CABIN_1=1:0:100",
+        "ccw": "step:LIGHTING_CABIN_1=-1:0:100",
+        "press": "input:LIGHTING_CABIN_1=100"
+      }
+    },
+    {
+      "id": "panel-light-template",
+      "label": "Panel light",
+      "speak": "Panel light",
+      "requires": [ "LIGHTING_PANEL_1", "!LIGHTING_PANEL_LIGHT_INTENSITY" ],
+      "left": {
+        "cw": "step:LIGHTING_PANEL_1=10:0:100",
+        "ccw": "step:LIGHTING_PANEL_1=-10:0:100",
+        "press": "input:LIGHTING_PANEL_1=0"
+      },
+      "right": {
+        "cw": "step:LIGHTING_PANEL_1=1:0:100",
+        "ccw": "step:LIGHTING_PANEL_1=-1:0:100",
+        "press": "input:LIGHTING_PANEL_1=100"
+      }
+    },
+
+    // A2A PA-24 Comanche lights, all L-vars (needs the WASM bridge). Each tool needs one of the Comanche's own input
+    // events as well as the L-var: the sim keeps L-var names for the whole session, so after flying the Comanche its
+    // L-vars still "exist" in the next aircraft. Input events are listed afresh for each aircraft, and these two were
+    // seen only in the Comanche (17 other aircraft captured).
+    // "Lights": left press toggles the red cabin light, right press the cabin flood light (each 0 = off, 1 = on).
+    // "Portable spotlight": either encoder turns the dimmer 5% a click (0..100); left press switches red / white,
+    // right press narrow / wide. The toggles flip 0 and 1 inside the sim in one step. From notes, 2026-10-29.
+    {
+      "id": "pa24-lights",
+      "label": "Lights",
+      "speak": "Lights",
+      "requires": [ "SWITCH_LIGHT_RED_TOGGLE", "L:CabinRedLightSwitch" ],
+      "left": { "press": "calc:(L:CabinRedLightSwitch) ! (>L:CabinRedLightSwitch)" },
+      "right": { "press": "calc:(L:CabinFlood1LightSwitch) ! (>L:CabinFlood1LightSwitch)" }
+    },
+    {
+      "id": "pa24-spotlight",
+      "label": "Portable spotlight",
+      "speak": "Portable spotlight",
+      "requires": [ "PORTABLELAMP_DIMMER_DRAG", "L:PortableLamp_Dimmer" ],
+      "left": {
+        "cw": "lvar-step:PortableLamp_Dimmer=5:0:100",
+        "ccw": "lvar-step:PortableLamp_Dimmer=-5:0:100",
+        "press": "calc:(L:PortableLamp_ColourSwitch) ! (>L:PortableLamp_ColourSwitch)"
+      },
+      "right": {
+        "cw": "lvar-step:PortableLamp_Dimmer=5:0:100",
+        "ccw": "lvar-step:PortableLamp_Dimmer=-5:0:100",
+        "press": "calc:(L:PortableLamp_Mode) ! (>L:PortableLamp_Mode)"
+      }
+    },
+
+    // --- Avionics units ---------------------------------------------------------------------------------------
+    //
+    // These tools name a unit from the avionics catalog (data/avionics/msfs.json, shipped as defaults\avionics.json)
+    // with "unit". The catalog knows every spelling of that unit found so far and which one the loaded aircraft uses,
+    // and whether it's fitted and switched on right now (tablet swaps included). So each tool:
+    //   * shows only while its unit is in the panel and on,
+    //   * gets {unit}, {h}, {b}, {n}... from that spelling (AS530 / AS530_2 / ..., GTN650_2, ...),
+    //   * sends the pad's GPS keys (D->, MENU, CLR, ...) to that unit while selected.
+    // One tool covers every aircraft; a new spelling is a catalog entry, not a new tool here.
+
+    // Garmin G5s (A2A Comanche, Milviz 310R). Both small encoders turn the knob; pressing either one presses it.
+    // The push is a B: event pair through the bridge: Push on press, Release on letting go (the sim only counts a
+    // click when the two arrive close together). The G5s show only while the aircraft's G5 option is on.
+    {
+      "id": "g5-1",
+      "label": "G5 #1",
+      "speak": "G five, number one",
+      "unit": "g5-1",
+      "left": {
+        "cw": "input:{unit}_KNOB=1",
+        "ccw": "input:{unit}_KNOB=-1",
+        "press": "bvar:{b}_Knob_Button_Push",
+        "release": "bvar:{b}_Knob_Button_Release"
+      },
+      "right": {
+        "cw": "input:{unit}_KNOB=1",
+        "ccw": "input:{unit}_KNOB=-1",
+        "press": "bvar:{b}_Knob_Button_Push",
+        "release": "bvar:{b}_Knob_Button_Release"
+      }
+    },
+    {
+      "id": "g5-2",
+      "label": "G5 #2",
+      "speak": "G five, number two",
+      "unit": "g5-2",
+      "left": {
+        "cw": "input:{unit}_KNOB=1",
+        "ccw": "input:{unit}_KNOB=-1",
+        "press": "bvar:{b}_Knob_Button_Push",
+        "release": "bvar:{b}_Knob_Button_Release"
+      },
+      "right": {
+        "cw": "input:{unit}_KNOB=1",
+        "ccw": "input:{unit}_KNOB=-1",
+        "press": "bvar:{b}_Knob_Button_Push",
+        "release": "bvar:{b}_Knob_Button_Release"
+      }
+    },
+
+    // GNS 530 / 430. Left = outer knob (press = COM/VLOC toggle), right = inner knob (press = cursor).
+    // CLR is on the keys (a B: event pair), not on these knobs.
+    {
+      "id": "gns530",
+      "label": "GNS 530",
+      "speak": "G N S five thirty",
+      "unit": "gns530",
+      "requires": [ "!RADIO_GPS_530" ],
+      "left": {
+        "cw": "input:{unit}_GPS_OUTER=1",
+        "ccw": "input:{unit}_GPS_OUTER=-1",
+        "press": "input:{unit}_C_V=1"
+      },
+      "right": {
+        "cw": "input:{unit}_GPS_INNER=1",
+        "ccw": "input:{unit}_GPS_INNER=-1",
+        "press": "input:{unit}_CRSR=1"
+      }
+    },
+    {
+      "id": "gns430",
+      "label": "GNS 430",
+      "speak": "G N S four thirty",
+      "unit": "gns430",
+      "requires": [ "!RADIO_GPS_430" ],
+      "left": {
+        "cw": "input:{unit}_GPS_OUTER=1",
+        "ccw": "input:{unit}_GPS_OUTER=-1",
+        "press": "input:{unit}_C_V=1"
+      },
+      "right": {
+        "cw": "input:{unit}_GPS_INNER=1",
+        "ccw": "input:{unit}_GPS_INNER=-1",
+        "press": "input:{unit}_CRSR=1"
+      }
+    },
+
+    // GNS 530 / 430 in the Carenado F33 Bonanza: Carenado's own B: events, RADIO_<knob>_530 / _430, instead of the
+    // WT names (the plain gns530 / gns430 tools step aside there). The cockpit's knobs turn with B: events' _Inc / _Dec
+    // (its Behaviors), RADIO_GPS_ for the outer ring and RADIO_CRSR_ for the inner one: Carenado's node names have
+    // them the other way round, but the inner ring is the one with the push (CRSR), and the watch log agrees. A push is
+    // _Toggle, and _Neutral lets it go (Behaviors, 2026-12-02). The left knob's push (KHZ_PUSH, COM/VLOC) is assumed to
+    // work the same way.
+    {
+      "id": "gns530-carenado",
+      "label": "GNS 530",
+      "speak": "G N S five thirty",
+      "unit": "gns530",
+      "requires": [ "RADIO_GPS_530" ],
+      "left": {
+        "cw": "step:RADIO_GPS_530=1:-100:100",
+        "ccw": "step:RADIO_GPS_530=-1:-100:100",
+        "press": "bvar:RADIO_KHZ_PUSH_530_Toggle",
+        "release": "bvar:RADIO_KHZ_PUSH_530_Neutral"
+      },
+      "right": {
+        "cw": "step:RADIO_CRSR_530=1:-100:100",
+        "ccw": "step:RADIO_CRSR_530=-1:-100:100",
+        "press": "bvar:RADIO_CRSR_PUSH_530_Toggle",
+        "release": "bvar:RADIO_CRSR_PUSH_530_Neutral"
+      }
+    },
+    {
+      "id": "gns430-carenado",
+      "label": "GNS 430",
+      "speak": "G N S four thirty",
+      "unit": "gns430",
+      "requires": [ "RADIO_GPS_430" ],
+      "left": {
+        "cw": "step:RADIO_GPS_430=1:-100:100",
+        "ccw": "step:RADIO_GPS_430=-1:-100:100",
+        "press": "bvar:RADIO_KHZ_PUSH_430_Toggle",
+        "release": "bvar:RADIO_KHZ_PUSH_430_Neutral"
+      },
+      "right": {
+        "cw": "step:RADIO_CRSR_430=1:-100:100",
+        "ccw": "step:RADIO_CRSR_430=-1:-100:100",
+        "press": "bvar:RADIO_CRSR_PUSH_430_Toggle",
+        "release": "bvar:RADIO_CRSR_PUSH_430_Neutral"
+      }
+    },
+
+    // G1000 (MFD, where the pad's keys go too): left = the outer FMS knob, right = the inner one, right press = the
+    // knob's push (cursor). The catalog gives each spelling's knob names: {outer}, {inner}, {push} (WT-style
+    // AS1000_MFD_1_FMS_*, as in the PC-6 and COWS DA40; Asobo-style AS1000_FMS_LOWER/UPPER_MFD, as in the Asobo DA40).
+    // The 1 / -1 per click follows the GNS knobs; not yet confirmed on a G1000 (PC-6, 2026-10-29).
+    {
+      "id": "g1000",
+      "label": "G1000",
+      "speak": "G one thousand",
+      "unit": "g1000",
+      // The FMS knobs' input events are a running count of clicks (the sim acts when it changes), so a turn adds
+      // to it (step:) instead of setting it: "=1" twice is no change, which is why only reversals used to work
+      // (G1000 172, 2026-11-17). The range is just wide enough never to be reached.
+      "left": {
+        "cw": "step:{outer}=1:-1000000:1000000",
+        "ccw": "step:{outer}=-1:-1000000:1000000"
+      },
+      "right": {
+        "cw": "step:{inner}=1:-1000000:1000000",
+        "ccw": "step:{inner}=-1:-1000000:1000000",
+        "press": "input:{push}=1"
+      }
+    },
+
+    // GTN 750 / 650 (PMS50). The knobs are H-events through the bridge. Left = large (outer) knob, right = small
+    // (inner) knob. Left press = swap the active/standby frequency of whichever radio the GTN's knob is set to:
+    // L:PMS50_GTN_UNIT_{n}_KNOBCOMNAV is 0 for COM, 1 for NAV (PMS50's {h}_GTN_COM_Switch / _NAV_Switch), decided
+    // inside the sim in one calculator-code call. Right press = knob push. HOME is on MENU, Direct-To on D->.
+    {
+      "id": "gtn750",
+      "label": "GTN 750",
+      "speak": "G T N seven fifty",
+      "unit": "gtn750",
+      "left": {
+        "cw": "hvar:{h}_KnobLargeInc",
+        "ccw": "hvar:{h}_KnobLargeDec",
+        "press": "calc:(L:PMS50_GTN_UNIT_{n}_KNOBCOMNAV) 0 == if{ (>H:{h}_GTN_COM_Switch) } els{ (>H:{h}_GTN_NAV_Switch) }"
+      },
+      "right": {
+        "cw": "hvar:{h}_KnobSmallInc",
+        "ccw": "hvar:{h}_KnobSmallDec",
+        "press": "hvar:{h}_KnobPush"
+      }
+    },
+    {
+      "id": "gtn650",
+      "label": "GTN 650",
+      "speak": "G T N six fifty",
+      "unit": "gtn650",
+      "left": {
+        "cw": "hvar:{h}_KnobLargeInc",
+        "ccw": "hvar:{h}_KnobLargeDec",
+        "press": "calc:(L:PMS50_GTN_UNIT_{n}_KNOBCOMNAV) 0 == if{ (>H:{h}_GTN_COM_Switch) } els{ (>H:{h}_GTN_NAV_Switch) }"
+      },
+      "right": {
+        "cw": "hvar:{h}_KnobSmallInc",
+        "ccw": "hvar:{h}_KnobSmallDec",
+        "press": "hvar:{h}_KnobPush"
+      }
+    },
+
+    // G3X Touch (WT; Parallel 42 Kitfox has two displays). Each display has two dual knobs, L and R ({k}, set per
+    // tool), so each knob is its own tool: left encoder = outer ring, right encoder = inner knob, either press = the
+    // inner knob's push (a B: event pair). D->, MENU and BACK (on CLR) go to the display.
+    {
+      "id": "g3x1-l",
+      "label": "G3X L",
+      "speak": "G three X, left knob",
+      "unit": "g3x1",
+      "vars": { "k": "L" },
+      "left": {
+        "cw": "input:{unit}_KNOB_OUTER_{k}=1",
+        "ccw": "input:{unit}_KNOB_OUTER_{k}=-1",
+        "press": "bvar:{b}_Knob_Inner_Button_{k}_Push",
+        "release": "bvar:{b}_Knob_Inner_Button_{k}_Release"
+      },
+      "right": {
+        "cw": "input:{unit}_KNOB_INNER_{k}=1",
+        "ccw": "input:{unit}_KNOB_INNER_{k}=-1",
+        "press": "bvar:{b}_Knob_Inner_Button_{k}_Push",
+        "release": "bvar:{b}_Knob_Inner_Button_{k}_Release"
+      }
+    },
+    {
+      "id": "g3x1-r",
+      "label": "G3X R",
+      "speak": "G three X, right knob",
+      "unit": "g3x1",
+      "vars": { "k": "R" },
+      "left": {
+        "cw": "input:{unit}_KNOB_OUTER_{k}=1",
+        "ccw": "input:{unit}_KNOB_OUTER_{k}=-1",
+        "press": "bvar:{b}_Knob_Inner_Button_{k}_Push",
+        "release": "bvar:{b}_Knob_Inner_Button_{k}_Release"
+      },
+      "right": {
+        "cw": "input:{unit}_KNOB_INNER_{k}=1",
+        "ccw": "input:{unit}_KNOB_INNER_{k}=-1",
+        "press": "bvar:{b}_Knob_Inner_Button_{k}_Push",
+        "release": "bvar:{b}_Knob_Inner_Button_{k}_Release"
+      }
+    },
+    {
+      "id": "g3x2-l",
+      "label": "G3X 2 L",
+      "speak": "G three X two, left knob",
+      "unit": "g3x2",
+      "vars": { "k": "L" },
+      "left": {
+        "cw": "input:{unit}_KNOB_OUTER_{k}=1",
+        "ccw": "input:{unit}_KNOB_OUTER_{k}=-1",
+        "press": "bvar:{b}_Knob_Inner_Button_{k}_Push",
+        "release": "bvar:{b}_Knob_Inner_Button_{k}_Release"
+      },
+      "right": {
+        "cw": "input:{unit}_KNOB_INNER_{k}=1",
+        "ccw": "input:{unit}_KNOB_INNER_{k}=-1",
+        "press": "bvar:{b}_Knob_Inner_Button_{k}_Push",
+        "release": "bvar:{b}_Knob_Inner_Button_{k}_Release"
+      }
+    },
+    {
+      "id": "g3x2-r",
+      "label": "G3X 2 R",
+      "speak": "G three X two, right knob",
+      "unit": "g3x2",
+      "vars": { "k": "R" },
+      "left": {
+        "cw": "input:{unit}_KNOB_OUTER_{k}=1",
+        "ccw": "input:{unit}_KNOB_OUTER_{k}=-1",
+        "press": "bvar:{b}_Knob_Inner_Button_{k}_Push",
+        "release": "bvar:{b}_Knob_Inner_Button_{k}_Release"
+      },
+      "right": {
+        "cw": "input:{unit}_KNOB_INNER_{k}=1",
+        "ccw": "input:{unit}_KNOB_INNER_{k}=-1",
+        "press": "bvar:{b}_Knob_Inner_Button_{k}_Push",
+        "release": "bvar:{b}_Knob_Inner_Button_{k}_Release"
+      }
+    },
+
+    // --- X-Plane 12 ---------------------------------------------------------------------------------------
+    // Tools made only of X-Plane actions (cmd:, dref:...) are offered only while X-Plane is the connected sim, and
+    // only when X-Plane has every command and dataref they name (so an add-on aircraft's own commands work as
+    // requirements by themselves). The MSFS tools above step aside in X-Plane the same way.
+    // Spike (2026-10-30): standard X-Plane command names, not yet checked in the sim.
+    {
+      "id": "xp-com1",
+      "label": "COM 1",
+      "speak": "Com one",
+      "readout": "com1",
+      "left": {
+        "cw": "cmd:sim/radios/stby_com1_coarse_up",
+        "ccw": "cmd:sim/radios/stby_com1_coarse_down",
+        "press": "cmd:sim/radios/com1_standy_flip"
+      },
+      "right": {
+        "cw": "cmd:sim/radios/stby_com1_fine_up_833",
+        "ccw": "cmd:sim/radios/stby_com1_fine_down_833",
+        "press": "cmd:sim/radios/com1_standy_flip"
+      }
+    },
+    {
+      "id": "xp-com2",
+      "label": "COM 2",
+      "speak": "Com two",
+      "readout": "com2",
+      "left": {
+        "cw": "cmd:sim/radios/stby_com2_coarse_up",
+        "ccw": "cmd:sim/radios/stby_com2_coarse_down",
+        "press": "cmd:sim/radios/com2_standy_flip"
+      },
+      "right": {
+        "cw": "cmd:sim/radios/stby_com2_fine_up_833",
+        "ccw": "cmd:sim/radios/stby_com2_fine_down_833",
+        "press": "cmd:sim/radios/com2_standy_flip"
+      }
+    },
+    {
+      "id": "xp-nav1",
+      "label": "NAV 1",
+      "speak": "<phoneme alphabet='ipa' ph='næv'>Nav</phoneme> one",
+      "readout": "nav1",
+      "left": {
+        "cw": "cmd:sim/radios/stby_nav1_coarse_up",
+        "ccw": "cmd:sim/radios/stby_nav1_coarse_down",
+        "press": "cmd:sim/radios/nav1_standy_flip"
+      },
+      "right": {
+        "cw": "cmd:sim/radios/stby_nav1_fine_up",
+        "ccw": "cmd:sim/radios/stby_nav1_fine_down",
+        "press": "cmd:sim/radios/nav1_standy_flip"
+      }
+    },
+    {
+      "id": "xp-nav2",
+      "label": "NAV 2",
+      "speak": "<phoneme alphabet='ipa' ph='næv'>Nav</phoneme> two",
+      "readout": "nav2",
+      "left": {
+        "cw": "cmd:sim/radios/stby_nav2_coarse_up",
+        "ccw": "cmd:sim/radios/stby_nav2_coarse_down",
+        "press": "cmd:sim/radios/nav2_standy_flip"
+      },
+      "right": {
+        "cw": "cmd:sim/radios/stby_nav2_fine_up",
+        "ccw": "cmd:sim/radios/stby_nav2_fine_down",
+        "press": "cmd:sim/radios/nav2_standy_flip"
+      }
+    },
+    {
+      "id": "xp-xpdr",
+      "label": "XPDR",
+      "speak": "Transponder",
+      "readout": "xpdr",
+      "pages": [
+        {
+          "left": {
+            "cw": "cmd:sim/transponder/transponder_thousands_up",
+            "ccw": "cmd:sim/transponder/transponder_thousands_down",
+            "press": "page:next"
+          },
+          "right": {
+            "cw": "cmd:sim/transponder/transponder_hundreds_up",
+            "ccw": "cmd:sim/transponder/transponder_hundreds_down",
+            "press": "cmd:sim/transponder/transponder_ident"
+          }
+        },
+        {
+          "left": {
+            "cw": "cmd:sim/transponder/transponder_tens_up",
+            "ccw": "cmd:sim/transponder/transponder_tens_down",
+            "press": "page:next"
+          },
+          "right": {
+            "cw": "cmd:sim/transponder/transponder_ones_up",
+            "ccw": "cmd:sim/transponder/transponder_ones_down",
+            "press": "cmd:sim/transponder/transponder_ident"
+          }
+        }
+      ]
+    },
+    {
+      "id": "xp-altimeter",
+      "label": "Altimeter",
+      "speak": "Altimeter",
+      "readout": "altimeter1",
+      "left": {
+        "cw": "cmd:sim/instruments/barometer_up",
+        "ccw": "cmd:sim/instruments/barometer_down",
+        "press": "cmd:sim/instruments/barometer_2992"
+      },
+      "right": {
+        "cw": "cmd:sim/instruments/barometer_up",
+        "ccw": "cmd:sim/instruments/barometer_down",
+        "press": "cmd:sim/instruments/barometer_2992"
+      }
+    },
+    // The built-in GNS 430/530, by X-Plane GPS device (1 = the top unit in the default 172, a 530). Like the MSFS GNS
+    // tools: left = the outer GPS knob (chapter), press = COM/NAV knob focus (C/V); right = the inner knob (page),
+    // press = cursor. The pad's keys follow the selected one (avionics catalog: xp-gns).
+    {
+      "id": "xp-gns1",
+      "label": "GNS 1",
+      "speak": "G N S one",
+      "unit": "xp-gns1",
+      "left": {
+        "cw": "cmd:sim/GPS/{unit}_chapter_up",
+        "ccw": "cmd:sim/GPS/{unit}_chapter_dn",
+        "press": "cmd:sim/GPS/{unit}_nav_com_tog"
+      },
+      "right": {
+        "cw": "cmd:sim/GPS/{unit}_page_up",
+        "ccw": "cmd:sim/GPS/{unit}_page_dn",
+        "press": "cmd:sim/GPS/{unit}_cursor"
+      }
+    },
+    {
+      "id": "xp-gns2",
+      "label": "GNS 2",
+      "speak": "G N S two",
+      "unit": "xp-gns2",
+      "left": {
+        "cw": "cmd:sim/GPS/{unit}_chapter_up",
+        "ccw": "cmd:sim/GPS/{unit}_chapter_dn",
+        "press": "cmd:sim/GPS/{unit}_nav_com_tog"
+      },
+      "right": {
+        "cw": "cmd:sim/GPS/{unit}_page_up",
+        "ccw": "cmd:sim/GPS/{unit}_page_dn",
+        "press": "cmd:sim/GPS/{unit}_cursor"
+      }
+    },
+    // The built-in G1000, on the MFD (the pad's keys go there too): left = the outer FMS knob, right = the inner one,
+    // right press = cursor. As the MSFS G1000 tool.
+    {
+      "id": "xp-g1000",
+      "label": "G1000",
+      "speak": "G one thousand",
+      "unit": "xp-g1000",
+      "left": {
+        "cw": "cmd:sim/GPS/{mfd}_fms_outer_up",
+        "ccw": "cmd:sim/GPS/{mfd}_fms_outer_down"
+      },
+      "right": {
+        "cw": "cmd:sim/GPS/{mfd}_fms_inner_up",
+        "ccw": "cmd:sim/GPS/{mfd}_fms_inner_down",
+        "press": "cmd:sim/GPS/{mfd}_cursor"
+      }
+    },
+    // The Vision Jet's G3000 through its GCU 478 controller: left = the outer ring, right = the inner ring, right
+    // press = cursor (cursor / 1-2). The pad's keys go to the GCU too (D->, MENU, CLR, ENT, FPL, PROC, range).
+    {
+      "id": "xp-gcu478",
+      "label": "GCU 478",
+      "speak": "G C U",
+      "unit": "xp-gcu478",
+      "left": {
+        "cw": "cmd:sim/GPS/{unit}/outer_up",
+        "ccw": "cmd:sim/GPS/{unit}/outer_down"
+      },
+      "right": {
+        "cw": "cmd:sim/GPS/{unit}/inner_up",
+        "ccw": "cmd:sim/GPS/{unit}/inner_down",
+        "press": "cmd:sim/GPS/{unit}/cursor"
+      }
+    },
+    // Panel lighting levels (0..1), so dref-step: 10% a click on either encoder, left press = off, right press = full.
+    // instrument_brightness_ratio[n] / panel_brightness_ratio[n] are per circuit and differ by aircraft: the standby
+    // lights ([3]) are the G1000 172's (2026-10-30); give such tools an "aircraft" list.
+    {
+      "id": "xp-panel-light",
+      "label": "Panel light",
+      "speak": "Panel light",
+      "left": {
+        "cw": "dref-step:sim/cockpit/electrical/instrument_brightness=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit/electrical/instrument_brightness=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/instrument_brightness_ratio[0]=0"
+      },
+      "right": {
+        "cw": "dref-step:sim/cockpit/electrical/instrument_brightness=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit/electrical/instrument_brightness=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/instrument_brightness_ratio[0]=1"
+      }
+    },
+    {
+      "id": "xp-avionics-lights",
+      "label": "Avionics Lights",
+      "left": {
+        "cw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[1]=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[1]=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/instrument_brightness_ratio[1]=0"
+      },
+      "right": {
+        "cw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[1]=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[1]=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/instrument_brightness_ratio[1]=1"
+      }
+    },
+    {
+      "id": "xp-pedestal-lights",
+      "label": "Pedestal Lights",
+      "left": {
+        "cw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[2]=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[2]=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/instrument_brightness_ratio[2]=0"
+      },
+      "right": {
+        "cw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[2]=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[2]=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/instrument_brightness_ratio[2]=1"
+      }
+    },
+    {
+      "id": "xp-standby-lights",
+      "label": "Standby Lights",
+      "left": {
+        "cw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[3]=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[3]=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/instrument_brightness_ratio[3]=0"
+      },
+      "right": {
+        "cw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[3]=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit2/switches/instrument_brightness_ratio[3]=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/instrument_brightness_ratio[3]=1"
+      }
+    },
+    {
+      "id": "xp-glareshield-lights",
+      "label": "Glareshield Lights",
+      "left": {
+        "cw": "dref-step:sim/cockpit2/switches/panel_brightness_ratio[3]=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit2/switches/panel_brightness_ratio[3]=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/panel_brightness_ratio[3]=0"
+      },
+      "right": {
+        "cw": "dref-step:sim/cockpit2/switches/panel_brightness_ratio[3]=0.1:0:1",
+        "ccw": "dref-step:sim/cockpit2/switches/panel_brightness_ratio[3]=-0.1:0:1",
+        "press": "dref:sim/cockpit2/switches/panel_brightness_ratio[3]=1"
+      }
+    },
+
+    // --- The FD layer's tools (key 5) ---
+    // Each one: left encoder coarse, right encoder fine, either press syncs (as on a Garmin GFC 500):
+    //   HDG  10 / 1 degrees, press: the bug to the current heading
+    //   ALT  1000 / 100 ft,  press: the preselect to the current altitude (to the nearest 100 ft)
+    //   VS   500 / 100 fpm,  press: the VS target to 0 (it doesn't switch VS mode on)
+    //   CRS  10 / 1 degrees, press: centre the CDI on the tuned VOR (MSFS)
+    // MSFS: the stock autopilot's events, which the stock autopilots and the WT G1000 / GFC follow. The step sizes of
+    // the INC / DEC events are the aircraft's own (100 ft, 100 fpm in most).
+    {
+      "id": "fd-hdg",
+      "label": "HDG",
+      "speak": "Heading",
+      "readout": "ap-hdg",
+      "layer": "fd",
+      "left": {
+        "cw": "event:HEADING_BUG_INC*10",
+        "ccw": "event:HEADING_BUG_DEC*10",
+        "press": "calc:(A:PLANE HEADING DEGREES MAGNETIC, degrees) near (>K:HEADING_BUG_SET)"
+      },
+      "right": {
+        "cw": "event:HEADING_BUG_INC",
+        "ccw": "event:HEADING_BUG_DEC",
+        "press": "calc:(A:PLANE HEADING DEGREES MAGNETIC, degrees) near (>K:HEADING_BUG_SET)"
+      }
+    },
+    {
+      "id": "fd-alt",
+      "label": "ALT",
+      "speak": "Altitude",
+      "readout": "ap-alt",
+      "layer": "fd",
+      "left": {
+        "cw": "event:AP_ALT_VAR_INC*10",
+        "ccw": "event:AP_ALT_VAR_DEC*10",
+        "press": "calc:(A:INDICATED ALTITUDE, feet) 100 / near 100 * (>K:AP_ALT_VAR_SET_ENGLISH)"
+      },
+      "right": {
+        "cw": "event:AP_ALT_VAR_INC",
+        "ccw": "event:AP_ALT_VAR_DEC",
+        "press": "calc:(A:INDICATED ALTITUDE, feet) 100 / near 100 * (>K:AP_ALT_VAR_SET_ENGLISH)"
+      }
+    },
+    {
+      "id": "fd-vs",
+      "label": "VS",
+      "speak": "Vertical speed",
+      "readout": "ap-vs",
+      "layer": "fd",
+      "left": {
+        "cw": "event:AP_VS_VAR_INC*5",
+        "ccw": "event:AP_VS_VAR_DEC*5",
+        "press": "event:AP_VS_VAR_SET_ENGLISH@0"
+      },
+      "right": {
+        "cw": "event:AP_VS_VAR_INC",
+        "ccw": "event:AP_VS_VAR_DEC",
+        "press": "event:AP_VS_VAR_SET_ENGLISH@0"
+      }
+    },
+    {
+      "id": "fd-crs1",
+      "label": "NAV1 CRS",
+      "speak": "Nav one course",
+      "readout": "crs1",
+      "layer": "fd",
+      "left": {
+        "cw": "event:VOR1_OBI_INC*10",
+        "ccw": "event:VOR1_OBI_DEC*10",
+        "press": "calc:(A:NAV HAS NAV:1, bool) if{ (A:NAV RADIAL:1, degrees) 180 + dnor near (>K:VOR1_SET) }"
+      },
+      "right": {
+        "cw": "event:VOR1_OBI_INC",
+        "ccw": "event:VOR1_OBI_DEC",
+        "press": "calc:(A:NAV HAS NAV:1, bool) if{ (A:NAV RADIAL:1, degrees) 180 + dnor near (>K:VOR1_SET) }"
+      }
+    },
+    {
+      "id": "fd-crs2",
+      "label": "NAV2 CRS",
+      "speak": "Nav two course",
+      "readout": "crs2",
+      "layer": "fd",
+      "left": {
+        "cw": "event:VOR2_OBI_INC*10",
+        "ccw": "event:VOR2_OBI_DEC*10",
+        "press": "calc:(A:NAV HAS NAV:2, bool) if{ (A:NAV RADIAL:2, degrees) 180 + dnor near (>K:VOR2_SET) }"
+      },
+      "right": {
+        "cw": "event:VOR2_OBI_INC",
+        "ccw": "event:VOR2_OBI_DEC",
+        "press": "calc:(A:NAV HAS NAV:2, bool) if{ (A:NAV RADIAL:2, degrees) 180 + dnor near (>K:VOR2_SET) }"
+      }
+    },
+
+    // X-Plane: its own autopilot commands. A command an aircraft doesn't have hides the whole tool there, and the log
+    // names it. X-Plane has no command to centre the CDI, so the CRS presses do nothing yet.
+    {
+      "id": "xp-fd-hdg",
+      "label": "HDG",
+      "speak": "Heading",
+      "readout": "ap-hdg",
+      "layer": "fd",
+      "left": {
+        "cw": "cmd:sim/autopilot/heading_up*10",
+        "ccw": "cmd:sim/autopilot/heading_down*10",
+        "press": "cmd:sim/autopilot/heading_sync"
+      },
+      "right": {
+        "cw": "cmd:sim/autopilot/heading_up",
+        "ccw": "cmd:sim/autopilot/heading_down",
+        "press": "cmd:sim/autopilot/heading_sync"
+      }
+    },
+    {
+      "id": "xp-fd-alt",
+      "label": "ALT",
+      "speak": "Altitude",
+      "readout": "ap-alt",
+      "layer": "fd",
+      "left": {
+        "cw": "cmd:sim/autopilot/altitude_up*10",
+        "ccw": "cmd:sim/autopilot/altitude_down*10",
+        "press": "cmd:sim/autopilot/altitude_sync"
+      },
+      "right": {
+        "cw": "cmd:sim/autopilot/altitude_up",
+        "ccw": "cmd:sim/autopilot/altitude_down",
+        "press": "cmd:sim/autopilot/altitude_sync"
+      }
+    },
+    {
+      "id": "xp-fd-vs",
+      "label": "VS",
+      "speak": "Vertical speed",
+      "readout": "ap-vs",
+      "layer": "fd",
+      "left": {
+        "cw": "cmd:sim/autopilot/vertical_speed_up*5",
+        "ccw": "cmd:sim/autopilot/vertical_speed_down*5",
+        "press": "dref:sim/cockpit2/autopilot/vvi_dial_fpm=0"
+      },
+      "right": {
+        "cw": "cmd:sim/autopilot/vertical_speed_up",
+        "ccw": "cmd:sim/autopilot/vertical_speed_down",
+        "press": "dref:sim/cockpit2/autopilot/vvi_dial_fpm=0"
+      }
+    },
+    {
+      "id": "xp-fd-crs1",
+      "label": "NAV1 CRS",
+      "speak": "Nav one course",
+      "readout": "crs1",
+      "layer": "fd",
+      "left": {
+        "cw": "cmd:sim/radios/obs1_up*10",
+        "ccw": "cmd:sim/radios/obs1_down*10"
+      },
+      "right": {
+        "cw": "cmd:sim/radios/obs1_up",
+        "ccw": "cmd:sim/radios/obs1_down"
+      }
+    },
+    {
+      "id": "xp-fd-crs2",
+      "label": "NAV2 CRS",
+      "speak": "Nav two course",
+      "readout": "crs2",
+      "layer": "fd",
+      "left": {
+        "cw": "cmd:sim/radios/obs2_up*10",
+        "ccw": "cmd:sim/radios/obs2_down*10"
+      },
+      "right": {
+        "cw": "cmd:sim/radios/obs2_up",
+        "ccw": "cmd:sim/radios/obs2_down"
+      }
+    }
+  ],
+
+  // What the keys do in the FD layer (key 5). "key" is the pad's key number (2..16, not 5); "press" (and an optional
+  // "release") is the action; "select" brings up that FD tool, so pressing HDG gives the knobs the heading bug.
+  // A key may have several entries, for different sims or aircraft: the first one that fits is used, by the same
+  // rules as tools ("requires", "aircraft", and in X-Plane its command must exist). In your own tools.json, an entry
+  // with the same "id" replaces the shipped one, and new ones are tried before the shipped ones.
+  //
+  //   ┌─────┬──────┬──────┬─────┐      FLC only appears in aircraft whose cockpit has an FLC button (an input
+  //   │ RGB │  AP  │  FD  │ YD  │      event with FLC in its name: "*FLC*"). NoUp / NoDn change the VS target by
+  //   ├─────┼──────┼──────┼─────┤      100 fpm, like the GFC 500's UP / DN wheel in VS mode. VNV has no stock event
+  //   │(FD) │ HDG  │ NAV  │ APR │      in MSFS: it uses the cockpit's own VNAV button where one is known.
+  //   ├─────┼──────┼──────┼─────┤
+  //   │ ALT │  VS  │ FLC  │ BC  │
+  //   ├─────┼──────┼──────┼─────┤
+  //   │ VNV │ NoUp │ NoDn │     │
+  //   └─────┴──────┴──────┴─────┘
+  "fdKeys": [
+    {
+      "id": "fdkey-ap",
+      "key": 2,
+      "label": "AP",
+      "press": "event:AP_MASTER"
+    },
+    {
+      "id": "fdkey-fd",
+      "key": 3,
+      "label": "FD",
+      "press": "event:TOGGLE_FLIGHT_DIRECTOR"
+    },
+    {
+      "id": "fdkey-yd",
+      "key": 4,
+      "label": "YD",
+      "press": "event:YAW_DAMPER_TOGGLE"
+    },
+    {
+      "id": "fdkey-hdg",
+      "key": 6,
+      "label": "HDG",
+      "press": "event:AP_HDG_HOLD",
+      "select": "fd-hdg"
+    },
+    {
+      "id": "fdkey-nav",
+      "key": 7,
+      "label": "NAV",
+      "press": "event:AP_NAV1_HOLD",
+      "select": "fd-crs1"
+    },
+    {
+      "id": "fdkey-apr",
+      "key": 8,
+      "label": "APR",
+      "press": "event:AP_APR_HOLD"
+    },
+    {
+      "id": "fdkey-alt",
+      "key": 9,
+      "label": "ALT",
+      "press": "event:AP_ALT_HOLD",
+      "select": "fd-alt"
+    },
+    {
+      "id": "fdkey-vs",
+      "key": 10,
+      "label": "VS",
+      "press": "event:AP_VS_HOLD",
+      "select": "fd-vs"
+    },
+    {
+      "id": "fdkey-flc",
+      "key": 11,
+      "label": "FLC",
+      "press": "event:FLIGHT_LEVEL_CHANGE",
+      "requires": [ "*FLC*" ]
+    },
+    {
+      "id": "fdkey-bc",
+      "key": 12,
+      "label": "BC",
+      "press": "event:AP_BC_HOLD"
+    },
+    // VNV: the cockpit's own button (not yet tried in the sim: if it works once only, it wants another spelling).
+    {
+      "id": "fdkey-vnv-g1000",
+      "key": 13,
+      "label": "VNV",
+      "press": "input:AS1000_PFD_1_VNAV_MODE=1",
+      "requires": [ "AS1000_PFD_1_VNAV_MODE" ]
+    },
+    {
+      "id": "fdkey-vnv-g3x",
+      "key": 13,
+      "label": "VNV",
+      "press": "input:AUTOPILOT_VNAV_MODE=1",
+      "requires": [ "AUTOPILOT_VNAV_MODE" ]
+    },
+    {
+      "id": "fdkey-up",
+      "key": 14,
+      "label": "NoUp",
+      "press": "event:AP_VS_VAR_INC",
+      "select": "fd-vs"
+    },
+    {
+      "id": "fdkey-dn",
+      "key": 15,
+      "label": "NoDn",
+      "press": "event:AP_VS_VAR_DEC",
+      "select": "fd-vs"
+    },
+
+    // X-Plane.
+    {
+      "id": "xp-fdkey-ap",
+      "key": 2,
+      "label": "AP",
+      "press": "cmd:sim/autopilot/servos_toggle"
+    },
+    {
+      "id": "xp-fdkey-fd",
+      "key": 3,
+      "label": "FD",
+      "press": "cmd:sim/autopilot/fdir_toggle"
+    },
+    {
+      "id": "xp-fdkey-yd",
+      "key": 4,
+      "label": "YD",
+      "press": "cmd:sim/systems/yaw_damper_toggle"
+    },
+    {
+      "id": "xp-fdkey-hdg",
+      "key": 6,
+      "label": "HDG",
+      "press": "cmd:sim/autopilot/heading",
+      "select": "xp-fd-hdg"
+    },
+    {
+      "id": "xp-fdkey-nav",
+      "key": 7,
+      "label": "NAV",
+      "press": "cmd:sim/autopilot/NAV",
+      "select": "xp-fd-crs1"
+    },
+    {
+      "id": "xp-fdkey-apr",
+      "key": 8,
+      "label": "APR",
+      "press": "cmd:sim/autopilot/approach"
+    },
+    {
+      "id": "xp-fdkey-alt",
+      "key": 9,
+      "label": "ALT",
+      "press": "cmd:sim/autopilot/altitude_hold",
+      "select": "xp-fd-alt"
+    },
+    {
+      "id": "xp-fdkey-vs",
+      "key": 10,
+      "label": "VS",
+      "press": "cmd:sim/autopilot/vertical_speed",
+      "select": "xp-fd-vs"
+    },
+    // Every X-Plane aircraft lists the FLC command, whatever its autopilot: in one without FLC it does nothing.
+    {
+      "id": "xp-fdkey-flc",
+      "key": 11,
+      "label": "FLC",
+      "press": "cmd:sim/autopilot/level_change"
+    },
+    {
+      "id": "xp-fdkey-bc",
+      "key": 12,
+      "label": "BC",
+      "press": "cmd:sim/autopilot/back_course"
+    },
+    {
+      "id": "xp-fdkey-vnv",
+      "key": 13,
+      "label": "VNV",
+      "press": "cmd:sim/autopilot/vnav"
+    },
+    {
+      "id": "xp-fdkey-up",
+      "key": 14,
+      "label": "NoUp",
+      "press": "cmd:sim/autopilot/vertical_speed_up",
+      "select": "xp-fd-vs"
+    },
+    {
+      "id": "xp-fdkey-dn",
+      "key": 15,
+      "label": "NoDn",
+      "press": "cmd:sim/autopilot/vertical_speed_down",
+      "select": "xp-fd-vs"
+    }
+  ]
+}

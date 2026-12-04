@@ -1,0 +1,884 @@
+{
+  "_about": [
+    "Avionics naming schemes for MSFS, derived from recon of 13 aircraft (2026-10-23) and keypad_layout_recon.csv.",
+    "Each family lists unit variants. A variant is present when its 'detect' input event exists on the loaded aircraft,",
+    "and active unless its 'disabled' L-var reads 1 (WT GNS / PMS50 / TDS convention; flips live when the tablet swaps avionics).",
+    "A 'detect' of L:NAME means that L-var exists (needs the bridge): PMS50 GTNs have no input events in most aircraft, so they're found by L:PMS50_GTN750_INSTALLED and L:PMS50_GTN750_RUNNING and are on while RUNNING is 1. L-var names outlive the aircraft that made them (the Kitfox lists PMS50_GTN750_INSTALLED = 0), hence both.",
+    "Several variants of one family may be present (TBM 850: AS530_1_ and AS530_2_); the first switched-on one wins. The plain WT variants exclude the A2A Comanche (!GTN*_HOMEPUSH_TOGGLE), so before its tablet bitmask has been read they can't stand in for it.",
+    "Units with no 'bindings' (the G5s) have no keys; tools still name them ('unit': 'g5-1') to turn their knobs.",
+    "'enabled' may also be a rule as text: 'L:G5 == 1', 'L:AvionicsConfiguration & 8', 'L:FLAG != 0'. An enabled rule that hasn't been read yet counts as not met.",
+    "Unit tools in tools.json ('unit': 'gns430') take {unit}, {range} and 'vars' from whichever variant the aircraft has.",
+    "'vars' adds {name} placeholders of a variant's own. 'detect' may be a list (all must hold; !NAME means NAME must be absent). 'enabled' { lvar, bit } switches the unit on only while that bit is set: the A2A Comanche",
+    "keeps its panel in L:AvionicsConfiguration (2 = GNS 430, 4 = GNS 530, 8 = GTN 750, 16 = GTN 650) and leaves the 430's disabled",
+    "L-var on the wrong index (_2), so its variants come first and use the bitmask. GTN*_HOMEPUSH_TOGGLE marks the Comanche.",
+    "Each key lists candidate actions; the first whose 'requires' input events all exist wins. {unit} and {range} come from the variant.",
+    "The app loads it (shipped as defaults\\avionics.json); tools/coverage/coverage.py uses it to predict and check every captured aircraft."
+  ],
+
+  "keys": {
+    "3": {
+      "legend": "+",
+      "function": "range.out"
+    },
+    "4": {
+      "legend": "-",
+      "function": "range.in"
+    },
+    "7": {
+      "legend": "D->",
+      "function": "dto"
+    },
+    "8": {
+      "legend": "MENU",
+      "function": "menu"
+    },
+    "9": {
+      "legend": "MSG",
+      "function": "msg"
+    },
+    "11": {
+      "legend": "CLR",
+      "function": "clr"
+    },
+    "12": {
+      "legend": "ENT",
+      "function": "ent"
+    },
+    "13": {
+      "legend": "CDI",
+      "function": "cdi"
+    },
+    "14": {
+      "legend": "OBS",
+      "function": "obs"
+    },
+    "15": {
+      "legend": "FPL",
+      "function": "fpl"
+    },
+    "16": {
+      "legend": "PROC",
+      "function": "proc"
+    }
+  },
+
+  "families": {
+    "gns530": {
+      "label": "GNS 530",
+      "variants": [
+        {
+          "id": "carenado-radio-530",
+          "_about": "Carenado F33 Bonanza: Carenado's own B: events over a WT GNS (unit 1), named RADIO_<button>_530. Keys are the gns bindings' RADIO_ candidates; the knobs are tool gns530-carenado (watch log, 2026-12-02).",
+          "detect": "RADIO_GPS_530",
+          "unit": "AS530_1",
+          "range": "GNS530",
+          "vars": {
+            "model": "AS530",
+            "num": "530"
+          },
+          "disabled": "XMLVAR_GPS_DISABLED_AS530_1"
+        },
+        {
+          "id": "a2a-as530",
+          "detect": [ "AS530_GPS_INNER", "GTN750_HOMEPUSH_TOGGLE" ],
+          "unit": "AS530",
+          "range": "GNS530",
+          "vars": { "model": "AS530" },
+          "enabled": {
+            "lvar": "AvionicsConfiguration",
+            "bit": 4
+          }
+        },
+        {
+          "id": "wt-as530-2",
+          "detect": "AS530_2_GPS_INNER",
+          "unit": "AS530_2",
+          "range": "GNS530",
+          "vars": { "model": "AS530" },
+          "disabled": "XMLVAR_GPS_DISABLED_AS530_2"
+        },
+        {
+          "id": "wt-as530-1",
+          "detect": "AS530_1_GPS_INNER",
+          "unit": "AS530_1",
+          "range": "GNS530",
+          "vars": { "model": "AS530" },
+          "disabled": "XMLVAR_GPS_DISABLED_AS530_1"
+        },
+        {
+          "id": "wt-as530",
+          "detect": [ "AS530_GPS_INNER", "!GTN750_HOMEPUSH_TOGGLE" ],
+          "unit": "AS530",
+          "range": "GNS530",
+          "vars": { "model": "AS530" },
+          "disabled": "XMLVAR_GPS_DISABLED_AS530_1"
+        }
+      ],
+      "bindings": "gns"
+    },
+    "gns430": {
+      "label": "GNS 430",
+      "variants": [
+        {
+          "id": "carenado-radio-430",
+          "_about": "Carenado F33 Bonanza: as carenado-radio-530, the WT GNS 430 being unit 2.",
+          "detect": "RADIO_GPS_430",
+          "unit": "AS430_2",
+          "range": "GNS430",
+          "vars": {
+            "model": "AS430",
+            "num": "430"
+          },
+          "disabled": "XMLVAR_GPS_DISABLED_AS430_2"
+        },
+        {
+          "id": "asobo-gns430",
+          "detect": "AS430_GNS430_GPS_INNER",
+          "unit": "AS430_GNS430",
+          "range": "GNS430",
+          "vars": { "model": "AS430" },
+          "disabled": "XMLVAR_GPS_DISABLED_AS430_1"
+        },
+        {
+          "id": "uid-as430",
+          "detect": "AS430_[UID]_GPS_INNER",
+          "unit": "AS430_[UID]",
+          "range": "[UID]",
+          "vars": { "model": "AS430" },
+          "disabled": "XMLVAR_GPS_DISABLED_AS430_1"
+        },
+        {
+          "id": "a2a-as430",
+          "detect": [ "AS430_GPS_INNER", "GTN650_HOMEPUSH_TOGGLE" ],
+          "unit": "AS430",
+          "range": "GNS430",
+          "vars": { "model": "AS430" },
+          "enabled": {
+            "lvar": "AvionicsConfiguration",
+            "bit": 2
+          }
+        },
+        {
+          "id": "carenado-as430",
+          "detect": "AS430_AS430_GPS_INNER",
+          "unit": "AS430_AS430",
+          "range": "GNS430",
+          "vars": { "model": "AS430" },
+          "disabled": "XMLVAR_GPS_DISABLED_AS430_1"
+        },
+        {
+          "id": "wt-as430",
+          "detect": [ "AS430_GPS_INNER", "!GTN650_HOMEPUSH_TOGGLE" ],
+          "unit": "AS430",
+          "range": "GNS430",
+          "vars": { "model": "AS430" },
+          "disabled": "XMLVAR_GPS_DISABLED_AS430_1"
+        }
+      ],
+      "bindings": "gns"
+    },
+    "g1000": {
+      "label": "G1000",
+      "variants": [
+        {
+          "id": "wt-indexed",
+          "detect": "AS1000_MFD_1_DIRECTTO",
+          "style": "wt",
+          "vars": {
+            "outer": "AS1000_MFD_1_FMS_OUTER",
+            "inner": "AS1000_MFD_1_FMS_INNER",
+            "push": "AS1000_MFD_1_FMS_INNER_BUTTON"
+          }
+        },
+        {
+          "id": "asobo",
+          "detect": "AS1000_DIRECTTO_MFD",
+          "style": "asobo",
+          "vars": {
+            "outer": "AS1000_FMS_LOWER_MFD",
+            "inner": "AS1000_FMS_UPPER_MFD",
+            "push": "AS1000_FMS_UPPER_PUSH_MFD"
+          }
+        }
+      ],
+      "bindings": "g1000"
+    },
+    "gtn750": {
+      "label": "GTN 750",
+      "variants": [
+        {
+          "id": "a2a-gtn750",
+          "detect": "GTN750_HOMEPUSH_TOGGLE",
+          "unit": "GTN750",
+          "vars": {
+            "h": "GTN750",
+            "n": "1"
+          },
+          "enabled": {
+            "lvar": "AvionicsConfiguration",
+            "bit": 8
+          }
+        },
+        {
+          "id": "pms50-gtn750",
+          "detect": [ "L:PMS50_GTN750_INSTALLED", "L:PMS50_GTN750_RUNNING", "!GTN750_HOMEPUSH_TOGGLE" ],
+          "unit": "GTN750",
+          "vars": {
+            "h": "GTN750",
+            "n": "1"
+          },
+          "enabled": {
+            "lvar": "PMS50_GTN750_RUNNING",
+            "bit": 1
+          }
+        }
+      ],
+      "bindings": "gtn"
+    },
+    "gtn650": {
+      "label": "GTN 650",
+      "variants": [
+        {
+          "id": "a2a-gtn650",
+          "detect": "GTN650_HOMEPUSH_TOGGLE",
+          "unit": "GTN650",
+          "vars": {
+            "h": "GTN650_2",
+            "n": "2"
+          },
+          "enabled": {
+            "lvar": "AvionicsConfiguration",
+            "bit": 16
+          }
+        },
+        {
+          "id": "pms50-gtn650",
+          "detect": [ "L:PMS50_GTN650_INSTALLED", "L:PMS50_GTN650_RUNNING", "!GTN650_HOMEPUSH_TOGGLE" ],
+          "unit": "GTN650",
+          "vars": {
+            "h": "GTN650_2",
+            "n": "2"
+          },
+          "enabled": {
+            "lvar": "PMS50_GTN650_RUNNING",
+            "bit": 1
+          }
+        }
+      ],
+      "bindings": "gtn"
+    },
+    "g3x1": {
+      "label": "G3X",
+      "variants": [
+        {
+          "id": "wt-g3x-1",
+          "detect": "AS3X_TOUCH_1_DIRECTTO",
+          "unit": "AS3X_TOUCH_1",
+          "vars": { "b": "AS3X_Touch_1" }
+        }
+      ],
+      "bindings": "g3x"
+    },
+    "g3x2": {
+      "label": "G3X 2",
+      "variants": [
+        {
+          "id": "wt-g3x-2",
+          "detect": "AS3X_TOUCH_2_DIRECTTO",
+          "unit": "AS3X_TOUCH_2",
+          "vars": { "b": "AS3X_Touch_2" }
+        }
+      ],
+      "bindings": "g3x"
+    },
+    "g5-1": {
+      "label": "G5 #1",
+      "variants": [
+        {
+          "id": "a2a-g5-1",
+          "detect": "AS5_A2AMOD_1_KNOB",
+          "unit": "AS5_A2AMOD_1",
+          "vars": { "b": "AS5_a2amod_1" },
+          "enabled": "L:G5 == 1"
+        },
+        {
+          "id": "milviz-g5-1",
+          "detect": "AS5_1_KNOB",
+          "unit": "AS5_1",
+          "vars": { "b": "AS5_1" },
+          "enabled": "L:C310_TAB_G5 == 1"
+        }
+      ]
+    },
+    "g5-2": {
+      "label": "G5 #2",
+      "variants": [
+        {
+          "id": "a2a-g5-2",
+          "detect": "AS5_A2AMOD_2_KNOB",
+          "unit": "AS5_A2AMOD_2",
+          "vars": { "b": "AS5_a2amod_2" },
+          "enabled": "L:G5 == 1"
+        },
+        {
+          "id": "milviz-g5-2",
+          "detect": "AS5_2_KNOB",
+          "unit": "AS5_2",
+          "vars": { "b": "AS5_2" },
+          "enabled": "L:C310_TAB_G5 == 1"
+        }
+      ]
+    },
+
+    "xp-gns1": {
+      "_about": "X-Plane 12's built-in GNS (430 or 530: the same commands, sim/GPS/g430n1_...). n1/n2 is X-Plane's GPS device 1 or 2, not the model: in the default 172 the 530 is device 1. X-Plane registers these commands in every aircraft and the units can't be switched off (sim/cockpit2/radios/actuators/gps_power and gps2_power read 1), so the GNS 1 and GNS 2 tools are offered in every X-Plane aircraft until profiles (#11) say which aircraft have them. Command list from Explorer, 2026-10-30.",
+      "label": "GNS 1",
+      "variants": [
+        {
+          "id": "xp-g430n1",
+          "detect": "sim/GPS/g430n1_cdi",
+          "unit": "g430n1"
+        }
+      ],
+      "bindings": "xp-gns"
+    },
+    "xp-gns2": {
+      "label": "GNS 2",
+      "variants": [
+        {
+          "id": "xp-g430n2",
+          "detect": "sim/GPS/g430n2_cdi",
+          "unit": "g430n2"
+        }
+      ],
+      "bindings": "xp-gns"
+    },
+    "xp-g1000": {
+      "_about": "X-Plane 12's built-in G1000: g1000n1 = pilot PFD, g1000n2 = copilot PFD, g1000n3 = MFD (Explorer, 2026-10-30). Like the MSFS G1000: the FMS knobs and most keys on the MFD; CDI, OBS and MSG are PFD softkeys 6, 5 and 12. Registered in every aircraft, like the GNS.",
+      "label": "G1000",
+      "variants": [
+        {
+          "id": "xp-g1000",
+          "detect": "sim/GPS/g1000n3_fms_inner_up",
+          "vars": {
+            "mfd": "g1000n3",
+            "pfd": "g1000n1"
+          }
+        }
+      ],
+      "bindings": "xp-g1000"
+    },
+    "xp-gcu478": {
+      "_about": "X-Plane 12's GCU 478, the G3000 controller in the Vision Jet (sim/GPS/gcu478/..., Explorer, 2026-10-30). The GCU has no MSG, CDI or OBS key, so those pad keys do nothing here. Its other commands (letters, digits, HDG / CRS / ALT, XPDR, COM / NAV) and the GCU 479's (sim/GPS/gcu479/home...) aren't on keys yet.",
+      "label": "GCU 478",
+      "variants": [
+        {
+          "id": "xp-gcu478",
+          "detect": "sim/GPS/gcu478/fms",
+          "unit": "gcu478"
+        }
+      ],
+      "bindings": "xp-gcu"
+    }
+  },
+
+  "bindings": {
+    "xp-gns": {
+      "_about": "X-Plane GNS keys (sim/GPS/{unit}_...). CLR is held while the key is (a long CLR goes to the default page). VNAV and the volume knobs have no key.",
+      "range.out": [
+        {
+          "press": "cmd:sim/GPS/{unit}_zoom_out",
+          "requires": [ "sim/GPS/{unit}_zoom_out" ]
+        }
+      ],
+      "range.in": [
+        {
+          "press": "cmd:sim/GPS/{unit}_zoom_in",
+          "requires": [ "sim/GPS/{unit}_zoom_in" ]
+        }
+      ],
+      "dto": [
+        {
+          "press": "cmd:sim/GPS/{unit}_direct",
+          "requires": [ "sim/GPS/{unit}_direct" ]
+        }
+      ],
+      "menu": [
+        {
+          "press": "cmd:sim/GPS/{unit}_menu",
+          "requires": [ "sim/GPS/{unit}_menu" ]
+        }
+      ],
+      "msg": [
+        {
+          "press": "cmd:sim/GPS/{unit}_msg",
+          "requires": [ "sim/GPS/{unit}_msg" ]
+        }
+      ],
+      "clr": [
+        {
+          "press": "cmd-begin:sim/GPS/{unit}_clr",
+          "release": "cmd-end:sim/GPS/{unit}_clr",
+          "requires": [ "sim/GPS/{unit}_clr" ]
+        }
+      ],
+      "ent": [
+        {
+          "press": "cmd:sim/GPS/{unit}_ent",
+          "requires": [ "sim/GPS/{unit}_ent" ]
+        }
+      ],
+      "cdi": [
+        {
+          "press": "cmd:sim/GPS/{unit}_cdi",
+          "requires": [ "sim/GPS/{unit}_cdi" ]
+        }
+      ],
+      "obs": [
+        {
+          "press": "cmd:sim/GPS/{unit}_obs",
+          "requires": [ "sim/GPS/{unit}_obs" ]
+        }
+      ],
+      "fpl": [
+        {
+          "press": "cmd:sim/GPS/{unit}_fpl",
+          "requires": [ "sim/GPS/{unit}_fpl" ]
+        }
+      ],
+      "proc": [
+        {
+          "press": "cmd:sim/GPS/{unit}_proc",
+          "requires": [ "sim/GPS/{unit}_proc" ]
+        }
+      ]
+    },
+    "xp-gcu": {
+      "range.out": [
+        {
+          "press": "cmd:sim/GPS/{unit}/range_up",
+          "requires": [ "sim/GPS/{unit}/range_up" ]
+        }
+      ],
+      "range.in": [
+        {
+          "press": "cmd:sim/GPS/{unit}/range_down",
+          "requires": [ "sim/GPS/{unit}/range_down" ]
+        }
+      ],
+      "dto": [
+        {
+          "press": "cmd:sim/GPS/{unit}/direct",
+          "requires": [ "sim/GPS/{unit}/direct" ]
+        }
+      ],
+      "menu": [
+        {
+          "press": "cmd:sim/GPS/{unit}/menu",
+          "requires": [ "sim/GPS/{unit}/menu" ]
+        }
+      ],
+      "clr": [
+        {
+          "press": "cmd-begin:sim/GPS/{unit}/clr",
+          "release": "cmd-end:sim/GPS/{unit}/clr",
+          "requires": [ "sim/GPS/{unit}/clr" ]
+        }
+      ],
+      "ent": [
+        {
+          "press": "cmd:sim/GPS/{unit}/ent",
+          "requires": [ "sim/GPS/{unit}/ent" ]
+        }
+      ],
+      "fpl": [
+        {
+          "press": "cmd:sim/GPS/{unit}/fpl",
+          "requires": [ "sim/GPS/{unit}/fpl" ]
+        }
+      ],
+      "proc": [
+        {
+          "press": "cmd:sim/GPS/{unit}/proc",
+          "requires": [ "sim/GPS/{unit}/proc" ]
+        }
+      ]
+    },
+    "xp-g1000": {
+      "range.out": [
+        {
+          "press": "cmd:sim/GPS/{mfd}_range_up",
+          "requires": [ "sim/GPS/{mfd}_range_up" ]
+        }
+      ],
+      "range.in": [
+        {
+          "press": "cmd:sim/GPS/{mfd}_range_down",
+          "requires": [ "sim/GPS/{mfd}_range_down" ]
+        }
+      ],
+      "dto": [
+        {
+          "press": "cmd:sim/GPS/{mfd}_direct",
+          "requires": [ "sim/GPS/{mfd}_direct" ]
+        }
+      ],
+      "menu": [
+        {
+          "press": "cmd:sim/GPS/{mfd}_menu",
+          "requires": [ "sim/GPS/{mfd}_menu" ]
+        }
+      ],
+      "msg": [
+        {
+          "press": "cmd:sim/GPS/{pfd}_softkey12",
+          "requires": [ "sim/GPS/{pfd}_softkey12" ]
+        }
+      ],
+      "clr": [
+        {
+          "press": "cmd-begin:sim/GPS/{mfd}_clr",
+          "release": "cmd-end:sim/GPS/{mfd}_clr",
+          "requires": [ "sim/GPS/{mfd}_clr" ]
+        }
+      ],
+      "ent": [
+        {
+          "press": "cmd:sim/GPS/{mfd}_ent",
+          "requires": [ "sim/GPS/{mfd}_ent" ]
+        }
+      ],
+      "cdi": [
+        {
+          "press": "cmd:sim/GPS/{pfd}_softkey6",
+          "requires": [ "sim/GPS/{pfd}_softkey6" ]
+        }
+      ],
+      "obs": [
+        {
+          "press": "cmd:sim/GPS/{pfd}_softkey5",
+          "requires": [ "sim/GPS/{pfd}_softkey5" ]
+        }
+      ],
+      "fpl": [
+        {
+          "press": "cmd:sim/GPS/{mfd}_fpl",
+          "requires": [ "sim/GPS/{mfd}_fpl" ]
+        }
+      ],
+      "proc": [
+        {
+          "press": "cmd:sim/GPS/{mfd}_proc",
+          "requires": [ "sim/GPS/{mfd}_proc" ]
+        }
+      ]
+    },
+    "gns": {
+      "range.out": [
+        {
+          "press": "input:{unit}_RANGE_ZOOM=0",
+          "requires": [ "{unit}_RANGE_ZOOM" ]
+        },
+        {
+          "press": "input:INSTRUMENT_RANGE_ZOOM_OUT_{range}=1",
+          "requires": [ "INSTRUMENT_RANGE_ZOOM_OUT_{range}" ]
+        },
+        {
+          "press": "input:INSTRUMENT_RANGE_ZOOM_OUT_{model}=1",
+          "requires": [ "INSTRUMENT_RANGE_ZOOM_OUT_{model}" ]
+        },
+        {
+          "press": "input:INSTRUMENT_RANGE_ZOOM_OUT_[UID]=1",
+          "requires": [ "INSTRUMENT_RANGE_ZOOM_OUT_[UID]" ]
+        },
+        {
+          "press": "input:RADIO_SWITCH_RANGE_{num}=0",
+          "requires": [ "RADIO_SWITCH_RANGE_{num}" ]
+        }
+      ],
+      "range.in": [
+        {
+          "press": "input:{unit}_RANGE_ZOOM=1",
+          "requires": [ "{unit}_RANGE_ZOOM" ]
+        },
+        {
+          "press": "input:INSTRUMENT_RANGE_ZOOM_IN_{range}=1",
+          "requires": [ "INSTRUMENT_RANGE_ZOOM_IN_{range}" ]
+        },
+        {
+          "press": "input:INSTRUMENT_RANGE_ZOOM_IN_{model}=1",
+          "requires": [ "INSTRUMENT_RANGE_ZOOM_IN_{model}" ]
+        },
+        {
+          "press": "input:INSTRUMENT_RANGE_ZOOM_IN_[UID]=1",
+          "requires": [ "INSTRUMENT_RANGE_ZOOM_IN_[UID]" ]
+        },
+        {
+          "press": "input:RADIO_SWITCH_RANGE_{num}=1",
+          "requires": [ "RADIO_SWITCH_RANGE_{num}" ]
+        }
+      ],
+      "dto": [
+        {
+          "press": "input:{unit}_DIRECTTO=1",
+          "requires": [ "{unit}_DIRECTTO" ]
+        },
+        {
+          "press": "input:RADIO_DTO_{num}=1",
+          "requires": [ "RADIO_DTO_{num}" ]
+        }
+      ],
+      "menu": [
+        {
+          "press": "input:{unit}_MENU=1",
+          "requires": [ "{unit}_MENU" ]
+        },
+        {
+          "press": "input:RADIO_MENU_{num}=1",
+          "requires": [ "RADIO_MENU_{num}" ]
+        }
+      ],
+      "msg": [
+        {
+          "press": "input:{unit}_MSG=1",
+          "requires": [ "{unit}_MSG" ]
+        },
+        {
+          "press": "input:RADIO_MSG_{num}=1",
+          "requires": [ "RADIO_MSG_{num}" ]
+        }
+      ],
+      "clr": [
+        {
+          "press": "bvar:{unit}_CLR_Push",
+          "release": "bvar:{unit}_CLR_Release",
+          "requires": [ "{unit}_CLR" ]
+        },
+        {
+          "press": "input:RADIO_CLR_{num}=1",
+          "requires": [ "RADIO_CLR_{num}" ]
+        }
+      ],
+      "ent": [
+        {
+          "press": "input:{unit}_ENT=1",
+          "requires": [ "{unit}_ENT" ]
+        },
+        {
+          "press": "input:RADIO_ENTER_{num}=1",
+          "requires": [ "RADIO_ENTER_{num}" ]
+        }
+      ],
+      "cdi": [
+        {
+          "press": "input:{unit}_CDI=1",
+          "requires": [ "{unit}_CDI" ]
+        },
+        {
+          "press": "input:RADIO_CDI_{num}=1",
+          "requires": [ "RADIO_CDI_{num}" ]
+        }
+      ],
+      "obs": [
+        {
+          "press": "input:{unit}_OBS=1",
+          "requires": [ "{unit}_OBS" ]
+        },
+        {
+          "press": "input:RADIO_OBS_{num}=1",
+          "requires": [ "RADIO_OBS_{num}" ]
+        }
+      ],
+      "fpl": [
+        {
+          "press": "input:{unit}_FPL=1",
+          "requires": [ "{unit}_FPL" ]
+        },
+        {
+          "press": "input:RADIO_FPL_{num}=1",
+          "requires": [ "RADIO_FPL_{num}" ]
+        }
+      ],
+      "proc": [
+        {
+          "press": "input:{unit}_PROC=1",
+          "requires": [ "{unit}_PROC" ]
+        },
+        {
+          "press": "input:RADIO_PROC_{num}=1",
+          "requires": [ "RADIO_PROC_{num}" ]
+        }
+      ]
+    },
+    "gtn": {
+      "_about": "PMS50 GTN 750/650 (A2A Comanche, TBM 850...). HOME and Direct-To are the only bezel buttons; HOME sits on the MENU key (verified with calc, >H:GTN750_HomePush). {h} is the H-event prefix: GTN750 / GTN650 for the unit on COM1/NAV1, GTN750_2 / GTN650_2 on COM2/NAV2 (the Comanche's 650, bench 2026-10-26). The rest are PMS50's touch-screen buttons, from its own events list (PMS50 GTN750 EVENTS, 2026-11-07, not yet bench-tested): MSG, CLR = BACK, ENT = ENTER, CDI, OBS and + / - = ZOOM_OUT / ZOOM_IN only act while that button is on the current page; FPL and PROC jump to the Flight Plan and Procedures pages and need PMS50's premium version (PageFlighPlan is PMS50's spelling).",
+      "dto": [ { "press": "hvar:{h}_DirectToPush" } ],
+      "menu": [ { "press": "hvar:{h}_HomePush" } ],
+      "msg": [ { "press": "hvar:{h}_MSG" } ],
+      "clr": [ { "press": "hvar:{h}_BACK" } ],
+      "ent": [ { "press": "hvar:{h}_ENTER" } ],
+      "cdi": [ { "press": "hvar:{h}_CDI" } ],
+      "obs": [ { "press": "hvar:{h}_OBS" } ],
+      "range.out": [ { "press": "hvar:{h}_ZOOM_OUT" } ],
+      "range.in": [ { "press": "hvar:{h}_ZOOM_IN" } ],
+      "fpl": [ { "press": "hvar:{h}_GoToPage-HOME-PageFlighPlan" } ],
+      "proc": [ { "press": "hvar:{h}_GoToPage-HOME-PageProcs" } ]
+    },
+    "g3x": {
+      "_about": "WT G3X Touch (Parallel 42 Kitfox, recon 2026-10-26). Bezel buttons: BACK, DIRECTTO, MENU, NEAREST. BACK sits on the CLR key; NEAREST has no key. Bench-tested 2026-10-26.",
+      "dto": [
+        {
+          "press": "input:{unit}_DIRECTTO=1",
+          "requires": [ "{unit}_DIRECTTO" ]
+        }
+      ],
+      "menu": [
+        {
+          "press": "input:{unit}_MENU=1",
+          "requires": [ "{unit}_MENU" ]
+        }
+      ],
+      "clr": [
+        {
+          "press": "input:{unit}_BACK=1",
+          "requires": [ "{unit}_BACK" ]
+        }
+      ]
+    },
+    "g1000": {
+      "range.out": [
+        {
+          "press": "input:AS1000_MFD_1_RANGE_ZOOM=0",
+          "requires": [ "AS1000_MFD_1_RANGE_ZOOM" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_RANGE_ZOOM_MFD=0",
+          "requires": [ "AS1000_RANGE_ZOOM_MFD" ],
+          "style": "asobo"
+        }
+      ],
+      "range.in": [
+        {
+          "press": "input:AS1000_MFD_1_RANGE_ZOOM=1",
+          "requires": [ "AS1000_MFD_1_RANGE_ZOOM" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_RANGE_ZOOM_MFD=1",
+          "requires": [ "AS1000_RANGE_ZOOM_MFD" ],
+          "style": "asobo"
+        }
+      ],
+      "dto": [
+        {
+          "press": "input:AS1000_MFD_1_DIRECTTO=1",
+          "requires": [ "AS1000_MFD_1_DIRECTTO" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_DIRECTTO_MFD=1",
+          "requires": [ "AS1000_DIRECTTO_MFD" ],
+          "style": "asobo"
+        }
+      ],
+      "menu": [
+        {
+          "press": "input:AS1000_MFD_1_MENU=1",
+          "requires": [ "AS1000_MFD_1_MENU" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_MENU_PUSH_MFD=1",
+          "requires": [ "AS1000_MENU_PUSH_MFD" ],
+          "style": "asobo"
+        }
+      ],
+      "msg": [
+        {
+          "press": "input:AS1000_PFD_1_SOFTKEY_12=1",
+          "requires": [ "AS1000_PFD_1_SOFTKEY_12" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_SOFTKEY_12_PFD=1",
+          "requires": [ "AS1000_SOFTKEY_12_PFD" ],
+          "style": "asobo"
+        }
+      ],
+      "clr": [
+        {
+          "press": "bvar:AS1000_MFD_1_CLEAR_PUSH",
+          "release": "bvar:AS1000_MFD_1_CLEAR_RELEASE",
+          "requires": [ "AS1000_MFD_1_CLEAR" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_CLR_MFD=1",
+          "requires": [ "AS1000_CLR_MFD" ],
+          "style": "asobo"
+        }
+      ],
+      "ent": [
+        {
+          "press": "input:AS1000_MFD_1_ENTER=1",
+          "requires": [ "AS1000_MFD_1_ENTER" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_ENT_PUSH_MFD=1",
+          "requires": [ "AS1000_ENT_PUSH_MFD" ],
+          "style": "asobo"
+        }
+      ],
+      "cdi": [
+        {
+          "press": "input:AS1000_PFD_1_SOFTKEY_6=1",
+          "requires": [ "AS1000_PFD_1_SOFTKEY_6" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_SOFTKEY_6_PFD=1",
+          "requires": [ "AS1000_SOFTKEY_6_PFD" ],
+          "style": "asobo"
+        }
+      ],
+      "obs": [
+        {
+          "press": "input:AS1000_PFD_1_SOFTKEY_5=1",
+          "requires": [ "AS1000_PFD_1_SOFTKEY_5" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_SOFTKEY_5_PFD=1",
+          "requires": [ "AS1000_SOFTKEY_5_PFD" ],
+          "style": "asobo"
+        }
+      ],
+      "fpl": [
+        {
+          "press": "input:AS1000_MFD_1_FLIGHTPLAN=1",
+          "requires": [ "AS1000_MFD_1_FLIGHTPLAN" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_FPL_PUSH_MFD=1",
+          "requires": [ "AS1000_FPL_PUSH_MFD" ],
+          "style": "asobo"
+        }
+      ],
+      "proc": [
+        {
+          "press": "input:AS1000_MFD_1_PROCEDURE=1",
+          "requires": [ "AS1000_MFD_1_PROCEDURE" ],
+          "style": "wt"
+        },
+        {
+          "press": "input:AS1000_PROC_PUSH_MFD=1",
+          "requires": [ "AS1000_PROC_PUSH_MFD" ],
+          "style": "asobo"
+        }
+      ]
+    }
+  }
+}

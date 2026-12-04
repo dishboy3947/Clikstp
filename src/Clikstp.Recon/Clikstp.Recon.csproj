@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ClikstpRecon: builds a collection of what each aircraft exposes (input events, L-vars) and watches what
+    changes while you click around the cockpit. Used to curate the actions the pad's tools are built from.
+    Run it on its own, with or without CLIKSTP running.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- 64-bit only with MSFS (SimConnect is); any CPU otherwise (Apple Silicon runs it natively). -->
+    <PlatformTarget Condition="'$(ClikstpMsfs)' == 'true'">x64</PlatformTarget>
+    <RootNamespace>Clikstp.Recon</RootNamespace>
+    <AssemblyName>ClikstpRecon</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Clikstp.Core\Clikstp.Core.csproj" />
+    <ProjectReference Include="..\Clikstp.Msfs\Clikstp.Msfs.csproj" />
+  </ItemGroup>
+
+</Project>

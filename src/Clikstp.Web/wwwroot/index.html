@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CLIKSTP</title>
+    <link rel="stylesheet" href="ui/app.css" />
+    <link rel="icon" href="ui/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-left">
+        <nav class="nav" aria-label="Pages">
+          <a href="./" aria-current="page">Pad</a>
+          <a href="explore">Explorer</a>
+        </nav>
+      </div>
+      <div class="bar-right">
+        <div class="annunciators" role="status" aria-label="Connections">
+          <span
+            class="ann"
+            id="ann-app"
+            data-state="off"
+            title="The CLIKSTP app"
+            >App</span
+          >
+          <span class="ann" id="ann-sim" data-state="off" title="MSFS 2024"
+            >Sim</span
+          >
+          <span class="ann" id="ann-pad" data-state="off" title="The pad"
+            >Pad</span
+          >
+          <span
+            class="ann"
+            id="ann-bridge"
+            data-state="off"
+            title="The WASM bridge in the sim"
+            >Bridge</span
+          >
+        </div>
+        <!-- Only inside the MSFS toolbar panel: asks the panel to close its window. -->
+        <button
+          type="button"
+          class="panel-close"
+          id="panel-close"
+          aria-label="Close the panel"
+          hidden
+        ></button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="col col-pad" aria-labelledby="pad-heading">
+        <h2 id="pad-heading" class="visually-hidden">The pad</h2>
+
+        <div class="bezel">
+          <div
+            class="oled"
+            id="oled"
+            aria-live="polite"
+            aria-label="Pad screen"
+          >
+            <div class="oled-tag" id="oled-tag" hidden>FD</div>
+            <div class="oled-line" id="oled-0"></div>
+            <div class="oled-line" id="oled-1"></div>
+          </div>
+        </div>
+
+        <div class="encoders" aria-label="Turn and press the encoders">
+          <div class="encoder" data-control="big">
+            <button type="button" data-action="ccw" aria-label="Previous tool">
+              <span class="icon icon-left" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="knob" data-action="click">Tool</button>
+            <button type="button" data-action="cw" aria-label="Next tool">
+              <span class="icon icon-right" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="encoder" data-control="left">
+            <button
+              type="button"
+              data-action="ccw"
+              aria-label="Left encoder down"
+            >
+              <span class="icon icon-minus" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="knob" data-action="click">Left</button>
+            <button type="button" data-action="cw" aria-label="Left encoder up">
+              <span class="icon icon-plus" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="encoder" data-control="right">
+            <button
+              type="button"
+              data-action="ccw"
+              aria-label="Right encoder down"
+            >
+              <span class="icon icon-minus" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="knob" data-action="click">
+              Right
+            </button>
+            <button
+              type="button"
+              data-action="cw"
+              aria-label="Right encoder up"
+            >
+              <span class="icon icon-plus" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <p class="hint" id="hint" hidden></p>
+
+        <dl class="facts">
+          <div>
+            <dt>Aircraft</dt>
+            <dd id="aircraft">None loaded</dd>
+          </div>
+          <div>
+            <dt>Keys drive</dt>
+            <dd id="keys-target">Nothing yet</dd>
+          </div>
+        </dl>
+
+        <fieldset class="sound sims" id="sims" disabled>
+          <legend class="sub-heading">
+            Sims you fly
+            <span class="sound-state" id="sims-state" role="status"></span>
+          </legend>
+          <label><input type="checkbox" data-sim="msfs" /> MSFS 2024</label>
+          <label><input type="checkbox" data-sim="xplane" /> X-Plane 12</label>
+          <p class="help" id="sims-help">
+            Untick a sim you don't have: its tools are hidden, and CLIKSTP stops
+            looking for it.
+          </p>
+        </fieldset>
+
+        <fieldset class="sound" id="sound" disabled>
+          <legend class="sub-heading">
+            Sound
+            <span class="sound-state" id="sound-state" role="status"></span>
+          </legend>
+          <label class="sound-mute"
+            ><input type="checkbox" id="sound-mute" /> Mute</label
+          >
+          <label
+            ><input type="checkbox" data-sound="tones" /> Tool change
+            tone</label
+          >
+          <label
+            ><input type="checkbox" data-sound="speakTool" /> Speak selected
+            tool</label
+          >
+          <label
+            ><input type="checkbox" data-sound="speakActive" /> Speak active
+            frequency on switch</label
+          >
+          <label
+            ><input type="checkbox" data-sound="speakStandby" /> Speak standby
+            frequency</label
+          >
+        </fieldset>
+
+        <fieldset class="sound lan" id="lan" disabled>
+          <legend class="sub-heading">
+            Phones on this network
+            <span class="sound-state" id="lan-state" role="status"></span>
+          </legend>
+          <label
+            ><input type="checkbox" id="lan-on" /> Let phones and tablets use
+            this page</label
+          >
+          <div class="lan-where" id="lan-where" hidden>
+            <p class="help" id="lan-open">
+              On a phone on the same Wi-Fi, open:
+            </p>
+            <ul class="lan-addresses" id="lan-addresses"></ul>
+          </div>
+          <p class="help">
+            They get the pad's screen and frequencies, pick tools and turn the
+            encoders. Tools and settings are only changed here. The first time,
+            Windows asks whether to let CLIKSTP through its firewall: allow it
+            on private networks only.
+          </p>
+        </fieldset>
+
+        <details class="log" id="log-box">
+          <summary>Log</summary>
+          <ol class="log-lines" id="log"></ol>
+        </details>
+      </section>
+
+      <section class="col col-tools" aria-labelledby="tools-heading">
+        <div id="tools-view">
+          <div class="section-head">
+            <h2 id="tools-heading">Tools</h2>
+            <span class="save-state" id="save-state" role="status"></span>
+          </div>
+          <p class="lede" id="tools-lede">
+            The big encoder visits the shown tools in this order, skipping any
+            the loaded aircraft doesn't have. Changes are saved to your
+            tools.json and apply at once.
+          </p>
+          <div
+            class="tool-tabs"
+            id="tool-tabs"
+            role="tablist"
+            aria-label="Pad layer"
+          ></div>
+          <div id="tools-panel" role="tabpanel">
+            <ol class="tools" id="tools"></ol>
+          </div>
+          <div class="tools-foot">
+            <button type="button" class="quiet" id="new-tool">New tool</button>
+            <button type="button" class="quiet" id="reset-order">
+              Use the shipped order
+            </button>
+          </div>
+        </div>
+        <h3 class="sub-heading">GPS units in this aircraft</h3>
+        <ul class="units" id="units"></ul>
+        <div id="editor" class="editor" hidden></div>
+      </section>
+    </main>
+
+    <script src="ui/compat.js"></script>
+    <script src="ui/app.js"></script>
+    <script src="ui/editor.js"></script>
+  </body>
+</html>

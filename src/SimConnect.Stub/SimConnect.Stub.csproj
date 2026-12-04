@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Builds an assembly named like the SDK's, so Clikstp.Msfs compiles without the MSFS SDK. Not in the solution:
+       Clikstp.Msfs references it only when ClikstpMsfs is false. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Microsoft.FlightSimulator.SimConnect</AssemblyName>
+    <RootNamespace>Microsoft.FlightSimulator.SimConnect</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS0649;CS0067;CS8618</NoWarn>
+  </PropertyGroup>
+
+</Project>

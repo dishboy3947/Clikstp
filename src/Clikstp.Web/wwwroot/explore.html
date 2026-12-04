@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLIKSTP Explorer</title>
+  <link rel="stylesheet" href="ui/app.css">
+  <link rel="icon" href="ui/icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-left">
+      <h1 class="brand">CLIKSTP</h1>
+      <nav class="nav" aria-label="Pages">
+        <a href="./">Pad</a>
+        <a href="explore" aria-current="page">Explorer</a>
+      </nav>
+    </div>
+    <div class="annunciators" role="status" aria-label="Connections">
+      <span class="ann" id="ann-sim" data-state="off" title="The sim">Sim</span>
+      <span class="ann" id="ann-bridge" data-state="off" title="The WASM bridge in the sim">Bridge</span>
+    </div>
+  </header>
+
+  <main class="explore">
+    <div class="explore-head">
+      <h2>Explorer</h2>
+      <p class="lede" id="aircraft-line">Awaiting sim connection.</p>
+    </div>
+
+    <div class="explore-tools">
+      <section class="panel" aria-labelledby="fire-heading">
+        <h3 id="fire-heading">Fire an action</h3>
+        <p class="help" id="fire-help">Anything a tool can do, sent once: event:, input:, step:, lvar:, hvar:, bvar:, calc:.</p>
+        <form class="inline-form" id="fire-form" autocomplete="off">
+          <input type="text" class="mono" id="fire-input" spellcheck="false" placeholder="e.g. hvar:GTN750_HomePush" aria-label="Action to fire">
+          <button type="submit" class="primary">Fire</button>
+        </form>
+        <p class="result" id="fire-result" role="status"></p>
+        <div class="history" id="fire-history"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="watch-heading">
+        <h3 id="watch-heading">Watch values</h3>
+        <p class="help" id="watch-help">Read live, once a second: A: sim variables with a unit, L: variables, or calculator code in parentheses. Needs the bridge.</p>
+        <form class="inline-form" id="watch-form" autocomplete="off">
+          <input type="text" class="mono" id="watch-input" spellcheck="false" placeholder="e.g. A:INDICATED ALTITUDE, feet" aria-label="Value to watch">
+          <button type="submit" class="quiet">Watch</button>
+        </form>
+        <ul class="watch-list" id="watch-list"></ul>
+      </section>
+    </div>
+
+    <section class="browse" aria-labelledby="browse-heading">
+      <h3 id="browse-heading" class="visually-hidden">The aircraft's variables</h3>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-inputs" aria-selected="true" aria-controls="table">Input events <span class="count" id="count-inputs"></span></button>
+        <button type="button" role="tab" id="tab-lvars" aria-selected="false" aria-controls="table">L-vars <span class="count" id="count-lvars"></span></button>
+      </div>
+      <div class="browse-controls">
+        <input type="search" id="filter" class="mono" placeholder="Filter by name, e.g. GNS430 or LIGHT" aria-label="Filter by name" spellcheck="false" autocomplete="off">
+        <label class="check" id="changed-wrap"><input type="checkbox" id="changed-only"> Changed in the last 10 seconds</label>
+        <span class="showing" id="showing" role="status"></span>
+      </div>
+      <p class="hint" id="browse-hint" hidden></p>
+      <table class="vars" id="table">
+        <thead><tr><th scope="col">Name</th><th scope="col" class="col-type" id="col-type-head">Type</th><th scope="col" class="col-value">Value</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="ui/compat.js"></script>
+  <script src="ui/explore.js"></script>
+</body>
+</html>

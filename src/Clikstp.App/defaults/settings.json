@@ -1,0 +1,55 @@
+{
+  // CLIKSTP settings. This file is watched: save it and the change applies within a second.
+  // A mistake is reported in the log and the previous settings stay in force.
+  "schema": 1,
+
+  "device": {
+    // Leave empty to use any keyboard with the Raw HID interface (fine with one QMK board).
+    // The Doio Megalodon is "D010" / "1601".
+    "vendorId": "",
+    "productId": ""
+  },
+
+  "audio": {
+    "enabled": true,
+    "tones": true, // a note per tool, chimes for connect/disconnect
+    // These four are the checkboxes on the CLIKSTP page (Sound); Muting in the app turns all four off.
+    "speech": true, // the tool's name is spoken when you change tools
+    "speakActive": false, // speak the new active frequency when a radio swaps
+    "speakStandby": false, // speak the standby frequency (or squawk, altimeter) as you tune it (chatty)
+    "voiceRate": 1, // -10 slowest .. 10 fastest
+    "selectDelayMs": 400, // how long the big encoder rests before the tool is spoken
+    "readoutDelayMs": 700
+  },
+
+  "web": {
+    // The local API the config UI and an in-sim panel use: http://127.0.0.1:8780/api/status
+    // It only listens on this computer. A port change applies within a second, like everything else here.
+    "enabled": true,
+    "port": 8780,
+    // Phones and tablets on this network may open the page (http://this-pc's-address:8780/) to pick tools and
+    // turn the encoders, but not change tools or settings: "Phones on this network" on the page. Windows asks once whether to let CLIKSTP through its firewall;
+    // allow it on private networks only.
+    "lan": false,
+    // Other web pages allowed to call it (scheme, host and port), e.g. "http://localhost:5173". Rarely needed.
+    "allowedOrigins": []
+  },
+
+  "msfs": {
+    // MSFS 2024, through SimConnect. Off ("Sims you fly" on the CLIKSTP page): CLIKSTP stops looking for MSFS and
+    // the page hides the MSFS tools.
+    "enabled": true,
+    // CLIKSTP talks to MSFS through SimConnect, whose two DLLs come in CLIKSTP's own folder. To use the ones from an
+    // MSFS 2024 SDK instead, put the SDK's folder here, e.g. "D:\\MSFS 2024 SDK". Empty: CLIKSTP's own, else an SDK
+    // in the usual places.
+    "simConnect": ""
+  },
+
+  "xplane": {
+    // X-Plane 12.1.4 or later, through X-Plane's own web API (nothing to install in X-Plane). While enabled, CLIKSTP
+    // looks for X-Plane as well as MSFS and uses whichever is running. X-Plane's "Disable Incoming Traffic"
+    // (Settings > Network) must be off. Off ("Sims you fly" on the page) also hides the X-Plane tools.
+    "enabled": true,
+    "port": 8086 // X-Plane's default; change only if X-Plane is started with --web_server_port
+  }
+}

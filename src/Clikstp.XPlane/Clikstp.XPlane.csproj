@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    X-Plane 12 through its built-in local web API (12.1.4 or later: REST + WebSocket on localhost:8086). No plugin,
+    no packages: HttpClient and ClientWebSocket are part of .NET. Runs anywhere .NET does (Windows, Mac, Linux).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Clikstp.XPlane</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Clikstp.Core\Clikstp.Core.csproj" />
+  </ItemGroup>
+
+</Project>

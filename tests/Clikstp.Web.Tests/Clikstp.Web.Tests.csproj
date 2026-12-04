@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests for the local web API: a real server on a free 127.0.0.1 port, a fake app behind it, and a temporary config
+    folder seeded from the shipped defaults. Plain console runner, no NuGet packages:
+    dotnet run (project tests/Clikstp.Web.Tests). Exit code 0 = all passed.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Clikstp.Web.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Clikstp.Web\Clikstp.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\src\Clikstp.App\defaults\*.json" Link="defaults\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\avionics\msfs.json" Link="defaults\avionics.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

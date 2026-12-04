@@ -1,0 +1,2002 @@
+/*
+  CLIKSTP status page. Instrument-panel gray; colour only for state:
+  annunciator green = connected, amber = the selected tool, red = a fault.
+  The pad's OLED replica is the one loud thing on the page.
+  Flexbox only, no grid, no external fonts: the same page has to run inside an MSFS panel.
+*/
+
+:root {
+    --panel: #2a2f35;
+    --raised: #333940;
+    --line: #48505a;
+    --text: #e8ebee;
+    --muted: #9ba4ae;
+    --amber: #e8a33d;
+    --amber-ink: #1f1608;
+    --green: #3fbf7f;
+    --red: #e5534b;
+    --unlit: #3b4249;
+    --unlit-text: #7d8791;
+    --glass: #000;
+    --pixel: #dcebff;
+    --focus: #8ab4ff;
+    --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        --panel: #d9dcd6;
+        --raised: #e9ebe6;
+        --line: #b6bbb3;
+        --text: #1d2227;
+        --muted: #57606a;
+        --amber: #9a5c00;
+        --amber-ink: #fff8ec;
+        --green: #1d8250;
+        --red: #b3261e;
+        --unlit: #c5c9c2;
+        --unlit-text: #6d757d;
+        --focus: #1f5fd6;
+        color-scheme: light;
+    }
+}
+
+:root[data-theme="light"] {
+    --panel: #d9dcd6;
+    --raised: #e9ebe6;
+    --line: #b6bbb3;
+    --text: #1d2227;
+    --muted: #57606a;
+    --amber: #9a5c00;
+    --amber-ink: #fff8ec;
+    --green: #1d8250;
+    --red: #b3261e;
+    --unlit: #c5c9c2;
+    --unlit-text: #6d757d;
+    --focus: #1f5fd6;
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+}
+
+body {
+    background: var(--panel);
+    color: var(--text);
+    font: 15px/1.45 var(--ui);
+    -webkit-font-smoothing: antialiased;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* --- Header: name and annunciator lights --------------------------------------------------- */
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--line);
+}
+
+.brand {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-right: 16px;
+}
+
+.annunciators {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.ann {
+    display: inline-block;
+    min-width: 64px;
+    margin: 4px 0 4px 6px;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--unlit);
+    color: var(--unlit-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+    .ann[hidden] {
+        display: none;
+    }
+
+.tools-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0 6px;
+    border-top: 1px dashed var(--line);
+}
+
+    .tools-group .help {
+        margin: 0;
+    }
+
+.ann[data-state="on"] {
+    background: var(--green);
+    border-color: var(--green);
+    color: #06140c;
+    box-shadow: 0 0 10px rgba(63, 191, 127, 0.35);
+}
+
+.ann[data-state="standby"] {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--amber-ink);
+}
+
+.ann[data-state="fault"] {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
+
+/* --- Two columns: the pad, and the tools ------------------------------------------------- */
+
+.layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 8px 12px 0;
+    max-width: 1180px;
+}
+
+.col {
+    padding: 16px 12px 24px;
+}
+
+.col-pad {
+    flex: 1 1 420px;
+    max-width: 560px;
+}
+
+.col-tools {
+    flex: 1 1 420px;
+    min-width: 0; /* the tab bar scrolls sideways on a phone rather than widening the column */
+    max-width: 620px;
+}
+
+/* --- The pad's screen ---------------------------------------------------------------------- */
+
+.bezel {
+    padding: 14px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #1b1e22, #121417);
+    border: 1px solid #0a0b0d;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.oled {
+    background: var(--glass);
+    border-radius: 3px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    color: var(--pixel);
+    /* 21 characters to a line, as on the pad: the width follows the font size. */
+    font-size: clamp(16px, 4.4vw, 26px);
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 6px rgba(220, 235, 255, 0.35);
+    overflow: hidden;
+}
+
+/* "FD" on the pad's top row while it's in the flight director layer (key 5). */
+.oled {
+    position: relative;
+}
+
+.oled-tag {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.6em;
+    line-height: 1;
+    letter-spacing: 0.1em;
+}
+
+    .oled-tag[hidden] {
+        display: none;
+    }
+
+.tools-group-fd {
+    border-top: 0;
+}
+
+    .tools-group-fd .help {
+        flex: 1 1 100%;
+    }
+
+.oled-line {
+    white-space: pre;
+    min-height: 1.35em;
+    width: 21ch;
+    max-width: 100%;
+}
+
+    .oled-line + .oled-line {
+        color: #bcd2ec;
+    }
+
+.oled[data-dim="true"] {
+    opacity: 0.45;
+}
+
+/* --- Virtual encoders -------------------------------------------------------------------- */
+
+/* Laid out as on the pad: the left and right encoders side by side, the big one centred below them. */
+.encoders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+        "left right"
+        "tool tool";
+    gap: 8px;
+    margin: 14px 0 0;
+}
+
+.encoder[data-control="left"] {
+    grid-area: left;
+}
+
+.encoder[data-control="right"] {
+    grid-area: right;
+}
+
+.encoder[data-control="big"] {
+    grid-area: tool;
+    justify-self: center;
+    width: calc(50% - 4px);
+}
+
+.encoder {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--raised);
+    overflow: hidden;
+}
+
+    .encoder button {
+        border: 0;
+        background: transparent;
+        padding: 7px 0;
+        min-width: 34px;
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    .encoder .knob {
+        flex: 1 1 auto;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+    }
+
+    /* Only where there's a real hover: on a touch screen it would stick after a tap. */
+    @media (hover: hover) {
+        .encoder button:hover {
+            background: rgba(127, 127, 127, 0.14);
+        }
+    }
+
+    .encoder button:active {
+        background: rgba(127, 127, 127, 0.26);
+    }
+
+    .encoder button:disabled {
+        opacity: 0.4;
+        cursor: default;
+        background: transparent;
+    }
+
+/* --- Guidance and facts ------------------------------------------------------------------- */
+
+.hint {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-left: 3px solid var(--amber);
+    background: var(--raised);
+    font-size: 14px;
+}
+
+    .hint[data-kind="fault"] {
+        border-left-color: var(--red);
+    }
+
+    .hint .hint-action {
+        display: inline-block;
+        margin-left: 10px;
+    }
+
+.facts {
+    margin: 18px 0 0;
+}
+
+    .facts div {
+        display: flex;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .facts dt {
+        flex: 0 0 104px;
+        color: var(--muted);
+    }
+
+    .facts dd {
+        margin: 0;
+        flex: 1 1 auto;
+        overflow-wrap: anywhere;
+    }
+
+.sub-heading {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 22px 0 6px;
+}
+
+.units {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+    .units li {
+        display: flex;
+        align-items: baseline;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .units .unit-name {
+        flex: 1 1 auto;
+    }
+
+    .units .unit-variant {
+        color: var(--muted);
+        font-size: 13px;
+        margin-left: 8px;
+    }
+
+    .units .empty {
+        color: var(--muted);
+        border-bottom: 0;
+    }
+
+.tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 0 7px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.tag-keys {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--amber-ink);
+}
+
+.tag-off {
+    color: var(--unlit-text);
+}
+
+/* --- Tools -------------------------------------------------------------------------------- */
+
+.section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+    .section-head h2 {
+        font-size: 20px;
+    }
+
+.save-state {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+    .save-state[data-kind="fault"] {
+        color: var(--red);
+    }
+
+.lede {
+    margin: 6px 0 14px;
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 62ch;
+}
+
+.tools {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+}
+
+/* One tab per pad layer above the list; the selected one's underline sits on the list's top line. */
+.tool-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: -1px;
+    overflow-x: auto; /* four tabs (no sim up) on a phone: swipe along them */
+    scrollbar-width: none;
+}
+
+    .tool-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tool-tabs[hidden] {
+        display: none;
+    }
+
+.tool-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 8px 9px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .tool-tab:hover {
+        color: var(--text);
+    }
+
+    .tool-tab[aria-selected="true"] {
+        border-bottom-color: var(--amber);
+        color: var(--text);
+    }
+
+    .tool-tab:focus-visible {
+        outline-offset: -2px;
+    }
+
+.tool-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Which sim the tabs after it are for. */
+.tab-sim {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-right: 2px;
+    padding: 0 7px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 17px;
+    white-space: nowrap;
+}
+
+/* The second sim's starts a little apart from the first sim's tabs. */
+.tab-sim-next {
+    margin-left: 12px;
+}
+
+.tab-count {
+    min-width: 1.6em;
+    padding: 1px 6px;
+    border-radius: 9px;
+    background: var(--raised);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+/* The layer the pad is in: the one the big encoder is visiting. */
+.tab-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+.tool {
+    display: flex;
+    align-items: center;
+    padding: 4px 0 4px 10px;
+    border-bottom: 1px solid var(--line);
+    border-left: 3px solid transparent;
+}
+
+.tool {
+    transition: transform 150ms ease;
+}
+
+/* The grip: drag a tool by it to move it. The whole strip left of the switch takes the pointer. */
+.grip {
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 22px;
+    margin: -4px 2px -4px -10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    opacity: .5;
+}
+    /* Six dots in two columns, in the text colour so they suit both themes. */
+    .grip::before {
+        content: "";
+        width: 8px;
+        height: 14px;
+        background: radial-gradient(circle, var(--muted) 1.5px, transparent 1.7px) 0 0 / 4px 5px;
+    }
+
+    .tool:hover .grip, .grip:hover {
+        opacity: 1;
+    }
+
+    .grip:not([title]) {
+        visibility: hidden;
+        cursor: default;
+    }
+
+.tool.dragging {
+    position: relative;
+    z-index: 2;
+    background: var(--raised);
+    transition: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+    border-left-color: var(--focus);
+}
+
+    .tool.dragging .grip {
+        opacity: 1;
+        cursor: grabbing;
+    }
+
+html.is-dragging, html.is-dragging * {
+    cursor: grabbing !important;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tool {
+        transition: none;
+    }
+}
+
+.tool[data-current="true"] {
+    border-left-color: var(--amber);
+    background: var(--raised);
+}
+
+.tool[data-hidden="true"] .tool-name {
+    color: var(--unlit-text);
+    text-decoration: line-through;
+    text-decoration-color: var(--line);
+}
+
+/* The show/hide switch. */
+.switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 20px;
+    margin-right: 10px;
+}
+
+    .switch input {
+        position: absolute;
+        z-index: 1;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .switch span {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 10px;
+        background: var(--unlit);
+        border: 1px solid var(--line);
+        transition: background-color 120ms ease;
+    }
+
+        .switch span::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--unlit-text);
+            transition: transform 120ms ease, background-color 120ms ease;
+        }
+
+    .switch input:checked + span {
+        background: var(--green);
+        border-color: var(--green);
+    }
+
+        .switch input:checked + span::after {
+            transform: translateX(14px);
+            background: #fff;
+        }
+
+    .switch input:focus-visible + span {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+.tool-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.tool-name {
+    border: 0;
+    background: transparent;
+    padding: 6px 0;
+    text-align: left;
+    font-weight: 600;
+}
+
+    .tool-name:disabled {
+        cursor: default;
+    }
+
+    .tool-name:not(:disabled):hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+.tool[data-offered="false"] .tool-name {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.tool .note {
+    margin-left: 10px;
+    font-size: 13px;
+    color: var(--unlit-text);
+}
+
+.tool .tool-id {
+    margin-left: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--unlit-text);
+}
+
+.tool .readout {
+    margin-left: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--amber);
+}
+
+.move {
+    flex: 0 0 auto;
+    display: flex;
+    margin-left: 6px;
+}
+
+    .move button {
+        width: 30px;
+        height: 28px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+        .move button:hover {
+            border-color: var(--line);
+            color: var(--text);
+        }
+
+        .move button:disabled {
+            visibility: hidden;
+        }
+
+.tools-foot {
+    margin-top: 12px;
+}
+
+.quiet {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    padding: 6px 12px;
+    font-size: 14px;
+}
+
+    .quiet:hover {
+        background: var(--raised);
+    }
+
+.tools .empty {
+    padding: 14px 10px;
+    color: var(--muted);
+}
+
+.tool .edit {
+    flex: 0 0 auto;
+    margin-left: 6px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+    .tool .edit:hover {
+        border-color: var(--line);
+        color: var(--text);
+    }
+
+.tools-foot .quiet + .quiet {
+    margin-left: 8px;
+}
+
+/* --- Tool editor ----------------------------------------------------------------------------- */
+
+.editor-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.back {
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+    .back::before {
+        content: "\2039  ";
+    }
+
+    .back:hover {
+        color: var(--text);
+    }
+
+.editor-title {
+    font-size: 20px;
+    margin-top: 8px;
+}
+
+.editor-sub {
+    font-size: 15px;
+    margin: 22px 0 8px;
+}
+
+.field {
+    margin: 0 0 12px;
+}
+
+    .field label, .slot label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 4px;
+    }
+
+    .field input, .field select, .field textarea, .slot input {
+        width: 100%;
+        padding: 7px 9px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--raised);
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+    }
+
+    .field textarea {
+        resize: vertical;
+    }
+
+    .field input[readonly] {
+        color: var(--muted);
+    }
+
+.mono, .slot input.action {
+    font-family: var(--mono);
+    font-size: 13px;
+}
+
+.help {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 64ch;
+}
+
+.page-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.tab {
+    margin: 0 6px 6px 0;
+    padding: 4px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 13px;
+}
+
+    .tab[aria-pressed="true"] {
+        background: var(--text);
+        color: var(--panel);
+        border-color: var(--text);
+    }
+
+    .tab.add {
+        color: var(--muted);
+        border-style: dashed;
+    }
+
+.slot-group {
+    margin: 0 0 14px;
+    padding: 8px 12px 4px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+    .slot-group legend {
+        padding: 0 6px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+.slot {
+    margin: 6px 0 8px;
+}
+
+.slot-row {
+    display: flex;
+    align-items: center;
+}
+
+    .slot-row input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .slot-row button {
+        margin-left: 6px;
+    }
+
+.slot-check {
+    margin: 3px 0 0;
+    min-height: 1em;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+    .slot-check[data-kind="ok"] {
+        color: var(--green);
+    }
+
+    .slot-check[data-kind="fault"] {
+        color: var(--red);
+    }
+
+.quiet.small {
+    padding: 5px 9px;
+    font-size: 13px;
+    flex: 0 0 auto;
+}
+
+.quiet[aria-pressed="true"] {
+    border-color: var(--amber);
+    color: var(--amber);
+}
+
+.quiet.danger {
+    color: var(--red);
+}
+
+    .quiet.danger[data-armed="true"] {
+        background: var(--red);
+        color: #fff;
+        border-color: var(--red);
+    }
+
+.primary {
+    padding: 8px 16px;
+    border: 1px solid var(--text);
+    border-radius: 4px;
+    background: var(--text);
+    color: var(--panel);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+    .primary:hover {
+        opacity: 0.9;
+    }
+
+.editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+}
+
+    .editor-actions > * {
+        margin: 0 8px 8px 0;
+    }
+
+#editor-state {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 60%;
+    text-align: right;
+}
+
+    #editor-state[data-kind="fault"] {
+        color: var(--red);
+    }
+
+/* Learn mode: the one place amber marks "your move". */
+.learn {
+    margin: 4px 0 12px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--amber);
+    background: var(--raised);
+    border-radius: 0 4px 4px 0;
+}
+
+.learn-head {
+    margin: 0 0 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.learn-list {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+}
+
+    .learn-list li {
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+    }
+
+.learn-var {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.learn-name {
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    margin-right: 4px;
+}
+
+.learn-var .quiet.small {
+    margin-left: auto;
+}
+
+.learn-trail {
+    margin: 4px 0 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.learn-picks {
+    display: flex;
+    flex-direction: column;
+}
+
+.pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    text-align: left;
+    margin: 0 0 4px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+}
+
+    .pick:hover {
+        border-color: var(--amber);
+    }
+
+    .pick .pick-why {
+        font-size: 13px;
+        margin-right: 10px;
+    }
+
+    .pick code {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--amber);
+        overflow-wrap: anywhere;
+    }
+
+    .pick.other {
+        opacity: 0.75;
+    }
+
+.syntax {
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+    .syntax summary {
+        padding: 10px 0;
+        cursor: pointer;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .syntax table {
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .syntax td {
+        padding: 4px 12px 4px 0;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .syntax code {
+        font-family: var(--mono);
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+.bar-right {
+    display: flex;
+    align-items: center;
+}
+
+.panel-close {
+    position: relative;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    margin-left: 10px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--raised);
+    font-size: 26px;
+    line-height: 1;
+    color: var(--text);
+}
+
+    .panel-close:hover {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+    }
+
+    /* The × is drawn, not typed: the sim's UI font has no "×" (it showed as an empty box). */
+    .panel-close::before,
+    .panel-close::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 20px;
+        height: 2px;
+        background: currentColor;
+    }
+
+    .panel-close::before {
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .panel-close::after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+
+/* --- Page navigation ----------------------------------------------------------------------- */
+
+.bar-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.nav {
+    display: flex;
+}
+
+    .nav a {
+        margin-right: 4px;
+        padding: 4px 10px;
+        border-radius: 4px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+        .nav a:hover {
+            color: var(--text);
+            background: var(--raised);
+        }
+
+        .nav a[aria-current="page"] {
+            color: var(--text);
+            background: var(--raised);
+            font-weight: 600;
+        }
+
+/* --- Explorer --------------------------------------------------------------------------------- */
+
+.explore {
+    max-width: 1180px;
+    padding: 16px 24px 40px;
+}
+
+.explore-head h2 {
+    font-size: 20px;
+}
+
+.explore-head .lede {
+    margin-top: 4px;
+}
+
+.explore-tools {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 4px -10px 8px;
+}
+
+.panel {
+    flex: 1 1 380px;
+    margin: 0 10px 16px;
+    padding: 14px 16px;
+    background: var(--raised);
+    border-radius: 6px;
+}
+
+    .panel h3 {
+        font-size: 15px;
+    }
+
+    .panel .help {
+        margin: 4px 0 10px;
+    }
+
+.inline-form {
+    display: flex;
+}
+
+    .inline-form input {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 7px 9px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+        color: var(--text);
+    }
+
+    .inline-form button {
+        margin-left: 8px;
+        flex: 0 0 auto;
+    }
+
+.result {
+    margin: 8px 0 0;
+    min-height: 1.2em;
+    font-size: 13px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+    .result[data-kind="ok"] {
+        color: var(--green);
+    }
+
+    .result[data-kind="fault"] {
+        color: var(--red);
+    }
+
+.history {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.chip {
+    margin: 0 6px 6px 0;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+    .chip:hover {
+        color: var(--text);
+        border-color: var(--muted);
+    }
+
+.watch-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+    .watch-list li {
+        display: flex;
+        align-items: baseline;
+        padding: 6px 0;
+        border-top: 1px solid var(--line);
+    }
+
+.watch-expr {
+    flex: 1 1 auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.watch-value {
+    margin-left: 12px;
+    font-size: 15px;
+    color: var(--amber);
+    white-space: nowrap;
+}
+
+    .watch-value[data-kind="fault"] {
+        color: var(--red);
+        font-size: 12px;
+        white-space: normal;
+        text-align: right;
+    }
+
+.remove {
+    margin-left: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    padding: 0 4px;
+}
+
+    .remove:hover {
+        color: var(--text);
+    }
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+}
+
+    .tabs [role="tab"] {
+        margin-bottom: -1px;
+        padding: 8px 14px;
+        border: 1px solid transparent;
+        border-bottom: 0;
+        border-radius: 4px 4px 0 0;
+        background: transparent;
+        color: var(--muted);
+        font-weight: 600;
+    }
+
+        .tabs [role="tab"][aria-selected="true"] {
+            color: var(--text);
+            border-color: var(--line);
+            background: var(--panel);
+        }
+
+    .tabs .count {
+        font-weight: 400;
+        color: var(--muted);
+        margin-left: 4px;
+    }
+
+.browse-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 12px 0;
+}
+
+    .browse-controls input[type="search"] {
+        flex: 1 1 280px;
+        padding: 7px 9px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--raised);
+        color: var(--text);
+        margin-right: 16px;
+    }
+
+.check {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    margin-right: 16px;
+    cursor: pointer;
+}
+
+    .check input {
+        margin: 0 6px 0 0;
+    }
+
+.showing {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.vars {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+    .vars th {
+        text-align: left;
+        font-weight: 600;
+        color: var(--muted);
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .vars td {
+        padding: 5px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+    }
+
+    .vars .name {
+        overflow-wrap: anywhere;
+    }
+
+    .vars .col-type {
+        width: 80px;
+        color: var(--muted);
+    }
+
+    .vars[data-kind="lvars"] .col-type {
+        display: none;
+    }
+
+    .vars[data-kind="commands"] .col-type {
+        width: auto;
+    }
+
+    .vars[data-kind="commands"] .col-value {
+        display: none;
+    }
+
+    .vars[data-kind="datarefs"] .col-type {
+        width: 90px;
+    }
+
+    .vars[data-kind="datarefs"] .col-value {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+.detail-row input.element {
+    width: 64px;
+}
+
+.browse-controls [hidden] {
+    display: none;
+}
+
+.detail .element-label {
+    color: var(--muted);
+    font-size: 13px;
+    align-self: center;
+}
+
+.vars .col-value {
+    width: 140px;
+    text-align: right;
+    font-family: var(--mono);
+}
+
+.vars tr.var {
+    cursor: pointer;
+}
+
+    .vars tr.var:hover td {
+        background: var(--raised);
+    }
+
+    .vars tr.var[aria-expanded="true"] td {
+        background: var(--raised);
+    }
+
+.vars td[data-changed="true"] {
+    color: var(--amber);
+    font-weight: 600;
+}
+
+.vars .empty td {
+    color: var(--muted);
+    padding: 14px 8px;
+}
+
+.detail-tr td {
+    background: var(--raised);
+    padding: 4px 8px 12px;
+}
+
+.detail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+    .detail-row > * {
+        margin: 4px 8px 4px 0;
+    }
+
+    .detail-row input {
+        width: 120px;
+        padding: 5px 8px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+        color: var(--text);
+    }
+
+.detail .result {
+    margin: 0;
+}
+
+@media (max-width: 560px) {
+    .explore {
+        padding: 12px 14px 32px;
+    }
+
+    .vars .col-type {
+        display: none;
+    }
+
+    .vars[data-kind="commands"] .col-type {
+        display: table-cell;
+        font-size: 13px;
+    }
+
+    .vars .col-value {
+        width: 90px;
+    }
+}
+
+/* --- Log ---------------------------------------------------------------------------------- */
+
+/* Sound: Mute and the four things the pad can play or say. Saved to settings.json's "audio". */
+.sound {
+    border: 0;
+    margin: 14px 0 0;
+    padding: 0;
+    min-width: 0;
+}
+
+    .sound legend {
+        padding: 0;
+    }
+
+    .sound label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--line);
+        cursor: pointer;
+        min-height: 24px;
+    }
+
+    .sound input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex: 0 0 auto;
+        accent-color: var(--green);
+        cursor: pointer;
+    }
+
+        .sound input:focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 2px;
+        }
+
+    .sound .sound-mute {
+        font-weight: 600;
+    }
+
+        .sound .sound-mute input {
+            accent-color: var(--amber);
+        }
+
+    .sound[disabled] label {
+        opacity: .55;
+        cursor: default;
+    }
+
+.sims[hidden] {
+    display: none;
+}
+
+.sims .help {
+    margin: 8px 0 0;
+}
+
+.lan .help {
+    margin: 8px 0 0;
+}
+
+.lan-where[hidden] {
+    display: none;
+}
+
+.lan-addresses {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+    .lan-addresses a {
+        font-family: var(--mono, ui-monospace, monospace);
+        font-size: 15px;
+    }
+
+.sound-state {
+    font-weight: 400;
+    margin-left: 8px;
+}
+
+    .sound-state[data-kind="fault"] {
+        color: var(--red);
+    }
+
+.log {
+    margin-top: 22px;
+    border-top: 1px solid var(--line);
+}
+
+    .log summary {
+        padding: 10px 0;
+        cursor: pointer;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+.log-lines {
+    list-style: none;
+    margin: 0;
+    padding: 10px 12px;
+    max-height: 360px;
+    overflow: auto;
+    background: var(--raised);
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+    .log-lines li {
+        padding: 1px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .log-lines time {
+        color: var(--muted);
+        margin-right: 8px;
+        font-family: var(--mono);
+        font-size: 12px;
+    }
+
+    .log-lines .warning {
+        color: var(--amber);
+    }
+
+    .log-lines .error {
+        color: var(--red);
+    }
+
+/* --- Narrow: an in-sim panel or a phone ----------------------------------------------------- */
+
+@media (max-width: 560px) {
+    .bar {
+        padding: 10px 14px;
+    }
+
+    .layout {
+        padding: 0 4px;
+    }
+
+    .col {
+        padding: 12px 12px 18px;
+    }
+
+    .ann {
+        min-width: 0;
+        padding: 3px 8px;
+    }
+}
+
+/* --- Panel mode (/panel): inside the MSFS toolbar panel, often small, sometimes in VR ------- */
+
+.panel-mode body {
+    font-size: 16px;
+}
+
+.panel-mode .nav,
+.panel-mode #ann-app,
+.panel-mode #ann-sim, /* in the sim, the sim is there */
+.panel-mode .facts,
+.panel-mode .sub-heading,
+.panel-mode .units,
+.panel-mode .sound,
+.panel-mode .log,
+.panel-mode .lede,
+.panel-mode .tools-foot,
+.panel-mode .section-head .save-state,
+/* Another device on the network: the pad's screen, its tools (to pick and reorder) and encoders, nothing else to
+   change the setup with. */
+.remote .sound,
+.remote .log,
+.remote .tools-foot,
+.remote .nav a[href="explore"],
+.remote .tool .switch,
+.remote .tool .edit {
+    display: none;
+}
+
+.remote .tool {
+    padding: 0 0 0 4px;
+}
+
+    /* A tool is picked with a thumb: the whole row takes the tap. */
+    .remote .tool .tool-name {
+        padding: 12px 0;
+    }
+
+    .remote .tool[data-pickable="true"] {
+        cursor: pointer;
+    }
+
+/* No hover on a touch screen: the grip shows all the time. */
+.remote .grip {
+    opacity: 1;
+}
+
+/* Small icons drawn with CSS, not font characters: the MSFS panel's browser lacks glyphs such as − ‹ › ▲ ▼ and
+   shows empty boxes for them. They take the button's text colour. */
+.icon {
+    position: relative;
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    vertical-align: middle;
+}
+
+    .icon::before,
+    .icon::after {
+        content: "";
+        position: absolute;
+    }
+
+    /* − and +: a bar, and for + a second one across it. */
+    .icon-minus::before,
+    .icon-plus::before {
+        left: 0;
+        top: 5px;
+        width: 12px;
+        height: 2px;
+        background: currentColor;
+    }
+
+    .icon-plus::after {
+        left: 5px;
+        top: 0;
+        width: 2px;
+        height: 12px;
+        background: currentColor;
+    }
+
+    /* ‹ and ›: two sides of a square, turned. */
+    .icon-left::before,
+    .icon-right::before {
+        top: 2px;
+        width: 7px;
+        height: 7px;
+        border-top: 2px solid currentColor;
+        border-left: 2px solid currentColor;
+    }
+
+    .icon-left::before {
+        left: 4px;
+        transform: rotate(-45deg);
+    }
+
+    .icon-right::before {
+        left: 0;
+        transform: rotate(135deg);
+    }
+
+    /* ▲ and ▼: triangles from borders. */
+    .icon-up::before,
+    .icon-down::before {
+        left: 1px;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+    }
+
+    .icon-up::before {
+        top: 3px;
+        border-bottom: 6px solid currentColor;
+    }
+
+    .icon-down::before {
+        top: 3px;
+        border-top: 6px solid currentColor;
+    }
+
+/* An encoder button is pressed and held, not clicked: no double-tap zoom, text selection or long-press menu. */
+.encoder button {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+    /* Held down: looks pressed while it keeps turning. */
+    .encoder button.held {
+        background: var(--raised);
+        color: var(--amber);
+    }
+
+/* On a phone the encoders are worked with a thumb: big targets either side of each. */
+@media (max-width: 600px) {
+    .remote .encoder button {
+        min-width: 52px;
+        padding: 13px 0;
+        font-size: 24px;
+    }
+
+    .remote .encoder .knob {
+        font-size: 15px;
+    }
+}
+
+.remote .tool .tool-name:disabled {
+    cursor: default;
+}
+
+/* In the panel: pick a tool, and drag it by its grip or use the ▲ ▼ buttons to reorder. */
+.panel-mode .tool .switch,
+.panel-mode .tool .edit,
+.panel-mode .tool .tag,
+.panel-mode .tool .tool-id {
+    display: none;
+}
+
+.panel-mode .bar {
+    padding: 8px 8px 8px 12px;
+    flex-wrap: nowrap;
+}
+
+.panel-mode .bezel {
+    margin-top: 2px;
+}
+/* The window is a column: header and the pad's screen stay put, only the tool list scrolls. */
+.panel-mode, .panel-mode body {
+    height: 100%;
+    overflow: hidden;
+}
+
+    .panel-mode body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .panel-mode .bar {
+        flex: 0 0 auto;
+    }
+
+    .panel-mode .layout {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 0;
+        max-width: none;
+    }
+
+    .panel-mode .col {
+        max-width: none;
+        width: 100%;
+        padding: 10px 12px;
+    }
+
+    .panel-mode .col-pad {
+        flex: 0 0 auto;
+        padding-bottom: 4px;
+    }
+
+    .panel-mode .col-tools {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding-top: 4px;
+    }
+
+    .panel-mode #tools-view {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .panel-mode .section-head {
+        flex: 0 0 auto;
+    }
+
+    /* A flex item in its own right (not display: contents, which the MSFS panel's browser doesn't know: the list
+       then grows past the window and can't scroll). */
+    .panel-mode #tools-panel {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .panel-mode .tools {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .panel-mode .oled {
+        font-size: 6vw;
+    }
+    /* 21 characters across the window, whatever its width */
+    .panel-mode .encoder button {
+        padding: 12px 0;
+        min-width: 44px;
+        font-size: 20px;
+    }
+    /* big enough to hit in VR */
+    .panel-mode .encoder .knob {
+        font-size: 15px;
+    }
+
+    .panel-mode .section-head h2 {
+        font-size: 17px;
+    }
+
+    .panel-mode .tools {
+        margin-top: 6px;
+    }
+
+        .panel-mode .tools::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel-mode .tools::-webkit-scrollbar-thumb {
+            background: var(--line);
+            border-radius: 3px;
+        }
+
+    .panel-mode .tool {
+        padding: 0 0 0 10px;
+    }
+
+    .panel-mode .tool-name {
+        width: 100%;
+        padding: 12px 0;
+        font-size: 17px;
+    }
+
+    .panel-mode .hint {
+        font-size: 15px;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}

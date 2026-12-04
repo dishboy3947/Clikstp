@@ -1,0 +1,9 @@
+{
+  "_about": "Names used in the key-mapping CSV -> recon folder names (recon\\aircraft\\<folder>).",
+  "Asobo 172": "c172sp_classic_passengers",
+  "Diamond DV20": "diamond_dv20",
+  "DHC 6": "dhc-6-300_floats",
+  "Carenado PA28": "carenado_pa28_archer_ii",
+  "COWS DA40": "cows_da40ng",
+  "Asobo DA40": "da40ng_private_charter"
+}

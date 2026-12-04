@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The CLIKSTP app: one background process that owns the pad, the sim connection, the controller and the
+    feedback, and reloads its configuration live. Hosting and the local web API (Clikstp.Web) come from the ASP.NET Core
+    shared framework that ships with .NET 8, so there are no extra packages.
+  -->
+  <PropertyGroup>
+    <!-- WinExe: no console window (it lives in the tray). The console and keys switches open one when wanted. -->
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>icons/clikstp.ico</ApplicationIcon>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- 64-bit only with MSFS (SimConnect is); any CPU otherwise (Apple Silicon runs it natively). -->
+    <PlatformTarget Condition="'$(ClikstpMsfs)' == 'true'">x64</PlatformTarget>
+    <RootNamespace>Clikstp.App</RootNamespace>
+    <AssemblyName>CLIKSTP</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Clikstp.Audio/Clikstp.Audio.csproj" />
+    <ProjectReference Include="../Clikstp.Config/Clikstp.Config.csproj" />
+    <ProjectReference Include="../Clikstp.Core/Clikstp.Core.csproj" />
+    <ProjectReference Include="../Clikstp.Device/Clikstp.Device.csproj" />
+    <ProjectReference Include="../Clikstp.Msfs/Clikstp.Msfs.csproj" />
+    <ProjectReference Include="../Clikstp.Web/Clikstp.Web.csproj" />
+    <ProjectReference Include="../Clikstp.XPlane/Clikstp.XPlane.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Templates copied to %APPDATA%\CLIKSTP on first run. Edit the copies there, not these. -->
+    <None Update="defaults/*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- The tray icons (running / stopped), loaded from beside the exe. The .svg files are their sources. -->
+    <None Update="icons/*.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- The avionics naming schemes live once, in data/avionics, and ship as defaults\avionics.json. -->
+    <None Include="../../data/avionics/msfs.json" Link="defaults/avionics.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
