@@ -94,7 +94,7 @@ public class CarenadoGnsTests
         sim.Executed.Clear();
         controller.Handle(new DeviceInput(0, InputKind.Cw));
         controller.Handle(new DeviceInput(1, InputKind.Ccw));
-        Assert.Equal(new[] { "step:RADIO_GPS_530=1:-100000:100000", "step:RADIO_GPS_530=-1:-100000:100000"}, sim.Executed.Select(e => e.ToString()));
+        Assert.Equal(new[] { "step:RADIO_GPS_530=1:-100000:100000", "step:RADIO_CRSR_530=-1:-100000:100000"}, sim.Executed.Select(e => e.ToString()));
 
         // The inner knob's push (CRSR) is a press and a let-go.
         sim.Executed.Clear();
