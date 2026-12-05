@@ -1,7 +1,7 @@
 # The CLIKSTP page
 
 Click CLIKSTP's icon by the clock (or **Open CLIKSTP** in its menu) to open the page in your browser. It's served by
-the app on this computer: `http://127.0.0.1:8780/`.
+a locally hosted web server on computer as part of the application. Reach it by clicking on the icon in the tray or by navigating to `http://127.0.0.1:8780/`.
 
 ## At the top
 
@@ -13,7 +13,7 @@ the app on this computer: `http://127.0.0.1:8780/`.
 
 The big knob visits the tools shown here, in this order, skipping any the aircraft doesn't have.
 
-- There's a tab per sim and layer (*Normal* and *FD layer*). While a sim runs, only its tabs show.
+- There's a tab per sim and layer (_Normal_ and _FD layer_). While a sim runs, only its tabs show.
 - **Drag** a tool (or use its arrows) to reorder it; **untick** it to hide it from the big knob.
 - **New tool** and a tool's edit button open the editor. **Use the shipped order** puts the order back.
 - Changes are saved in your own `tools.json` and apply at once. See [Customizing](customizing.md).
@@ -33,6 +33,8 @@ Tick **Let phones and tablets use this page**, then open the address the page sh
 The phone gets the pad's screen, picks tools, turns the knobs and can reorder tools; adding, editing or hiding tools and
 changing settings stay on the computer. The first time, Windows asks whether to let CLIKSTP through its firewall:
 allow it on **private networks only**.
+
+ALL OF THE TRAFFIC STAYS ON YOUR NETWORK. I do not have any intentions of monetizing or collecting usage metrics ever.
 
 ## In the sim
 
