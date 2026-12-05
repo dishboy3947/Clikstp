@@ -1,9 +1,13 @@
 # CLIKSTP
 
-CLIKSTP (say *click-stop*) turns a DOIO KB16 rev2 macropad into a radio and avionics panel for **Microsoft Flight
+CLIKSTP (pronounced _click-stop_) turns a DOIO KB16 rev2 macropad into a radio and avionics panel for **Microsoft Flight
 Simulator 2024** and **X-Plane 12**. The big knob picks a tool (COM 1, NAV 2, the transponder, a GNS 530, the
 heading bug...), the two small knobs turn it, and the keys become the GPS buttons of whichever unit you're working.
 Fewer mouse clicks on tiny cockpit knobs, in VR, in turbulence, or just at the desk.
+
+This app and associated add-ons/plugins _can_ be utilized without using the macro pad. However, having the ability for tactile feedback in a small form factor without having to hunt for buttons is a fantastic use for a programmable macro pad.
+
+The tooling of this application is aimed at GA aircraft and I tested it mainly with the current and common GA aircraft of 2026. Will it work with bizjets and other categories and classes, yes! Will it work perfectly, probably not! If there is an aircraft you are particularly interested in, please open an issue or send an email to [feedback@nordoman.org](mailto:feedback@nordoman.org).
 
 <div class="grid cards" markdown>
 
@@ -16,9 +20,9 @@ Fewer mouse clicks on tiny cockpit knobs, in VR, in turbulence, or just at the d
 
 ## What you need
 
-- Windows 10 or 11 (X-Plane only also runs on macOS and Linux, without sound or a tray icon for now).
-- A **DOIO KB16 rev2** with the CLIKSTP firmware ([Install](install.md#the-pads-firmware)).
-- **MSFS 2024** and/or **X-Plane 12** (12.1.4 or later).
+- A computer (sorry XBox and PlayStation friends)
+- **MSFS 2024** and/or **X-Plane 12** (12.1.4 or later...it may work with XP11, I just haven't personally tested it).
+- A **DOIO KB16 rev2** (again, optional, but recommended) with the CLIKSTP firmware ([Install](install.md#the-pads-firmware)).
 
 ## How it fits together
 

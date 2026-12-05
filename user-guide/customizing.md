@@ -7,6 +7,8 @@ second; a mistake is reported in the log, and the previous version stays in forc
 Most changes don't need a file at all: reorder and hide tools on [the CLIKSTP page](clikstp-page.md), and make or
 edit one with its **New tool** editor.
 
+Tools _must_ have a unique ID. If the app won't start, it usually points to there being a collision on one of the tool IDs.
+
 ## Your tools.json
 
 ```jsonc
@@ -24,11 +26,19 @@ A tool:
 {
   "id": "com1",
   "label": "COM 1",
-  "speak": "Com one",            // how it's said aloud (plain respelling, or SSML)
-  "display": "COM1",             // the pad's screen, 21 characters at most (default: the label)
-  "doc": "Tunes COM 1.",         // a line for the user guide (the app ignores it)
-  "left":  { "cw": "event:COM_RADIO_WHOLE_INC", "ccw": "event:COM_RADIO_WHOLE_DEC", "press": "event:COM_STBY_RADIO_SWAP" },
-  "right": { "cw": "event:COM_RADIO_FRACT_INC", "ccw": "event:COM_RADIO_FRACT_DEC", "press": "event:COM_STBY_RADIO_SWAP" }
+  "speak": "Com one", // how it's said aloud (plain respelling, or SSML)
+  "display": "COM1", // the pad's screen, 21 characters at most (default: the label)
+  "doc": "Tunes COM 1.", // a line for the user guide (the app ignores it)
+  "left": {
+    "cw": "event:COM_RADIO_WHOLE_INC",
+    "ccw": "event:COM_RADIO_WHOLE_DEC",
+    "press": "event:COM_STBY_RADIO_SWAP",
+  },
+  "right": {
+    "cw": "event:COM_RADIO_FRACT_INC",
+    "ccw": "event:COM_RADIO_FRACT_DEC",
+    "press": "event:COM_STBY_RADIO_SWAP",
+  },
 }
 ```
 
@@ -46,24 +56,24 @@ Which sim a tool is for comes from its actions: `cmd:` and `dref:` ones are X-Pl
 
 ## Actions
 
-| Action | Sim | What it does |
-| --- | --- | --- |
-| `event:NAME` / `event:NAME@123` | MSFS | A SimConnect event, optionally with a value |
-| `event:NAME*10` | MSFS | The same, 10 times per click (2–100; also `hvar:` and `cmd:`): a coarse step from a fine one |
-| `input:NAME=value` | MSFS | Write an input event (B: variable) |
-| `step:NAME=0.1` / `step:NAME=5:0:100` | MSFS | Nudge a level (a dimmer) by an amount, within 0..1 or a given range |
-| `lvar:NAME=value` | MSFS | Set an L-var *(bridge)* |
-| `lvar-step:NAME=0.05` / `lvar-step:NAME=5:0:100` | MSFS | Nudge an L-var, like `step:` *(bridge)* |
-| `hvar:NAME` | MSFS | Fire an H-event *(bridge)* |
-| `bvar:NAME` | MSFS | Call a B: event *(bridge)* |
-| `calc:CODE` | MSFS | Run calculator code, e.g. `calc:1 (>L:SOME_SWITCH)` *(bridge)* |
-| `cmd:NAME` | X-Plane | Run a command once |
-| `cmd-begin:NAME` / `cmd-end:NAME` | X-Plane | Hold a command down / let go (for press / release) |
-| `dref:NAME=value` | X-Plane | Write a dataref (`[n]` for an array element) |
-| `dref-step:NAME=0.1` / `dref-toggle:NAME` | X-Plane | Nudge a dataref / flip it between 0 and 1 |
-| `page:next` | both | The tool's next page |
+| Action                                           | Sim     | What it does                                                                                 |
+| ------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------- |
+| `event:NAME` / `event:NAME@123`                  | MSFS    | A SimConnect event, optionally with a value                                                  |
+| `event:NAME*10`                                  | MSFS    | The same, 10 times per click (2–100; also `hvar:` and `cmd:`): a coarse step from a fine one |
+| `input:NAME=value`                               | MSFS    | Write an input event (B: variable)                                                           |
+| `step:NAME=0.1` / `step:NAME=5:0:100`            | MSFS    | Nudge a level (a dimmer) by an amount, within 0..1 or a given range                          |
+| `lvar:NAME=value`                                | MSFS    | Set an L-var _(bridge)_                                                                      |
+| `lvar-step:NAME=0.05` / `lvar-step:NAME=5:0:100` | MSFS    | Nudge an L-var, like `step:` _(bridge)_                                                      |
+| `hvar:NAME`                                      | MSFS    | Fire an H-event _(bridge)_                                                                   |
+| `bvar:NAME`                                      | MSFS    | Call a B: event _(bridge)_                                                                   |
+| `calc:CODE`                                      | MSFS    | Run calculator code, e.g. `calc:1 (>L:SOME_SWITCH)` _(bridge)_                               |
+| `cmd:NAME`                                       | X-Plane | Run a command once                                                                           |
+| `cmd-begin:NAME` / `cmd-end:NAME`                | X-Plane | Hold a command down / let go (for press / release)                                           |
+| `dref:NAME=value`                                | X-Plane | Write a dataref (`[n]` for an array element)                                                 |
+| `dref-step:NAME=0.1` / `dref-toggle:NAME`        | X-Plane | Nudge a dataref / flip it between 0 and 1                                                    |
+| `page:next`                                      | both    | The tool's next page                                                                         |
 
-*(bridge)*: needs CLIKSTP's WASM bridge in MSFS, which setup installs.
+_(bridge)_: needs CLIKSTP's WASM bridge in MSFS, which setup installs.
 
 Tips from testing:
 
