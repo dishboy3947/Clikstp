@@ -175,7 +175,7 @@
       "label": "Altimeter 2",
       "speak": "Altimeter two",
       "readout": "altimeter2",
-      "requires": [ "INSTRUMENT_ALTIMETER*_2" ],
+      "requires": ["INSTRUMENT_ALTIMETER*_2"],
       "left": {
         "cw": "event:KOHLSMAN_INC@2",
         "ccw": "event:KOHLSMAN_DEC@2"
@@ -192,7 +192,7 @@
       "id": "cabin-light",
       "label": "Cabin light",
       "speak": "Cabin light",
-      "requires": [ "LIGHTING_CABIN_LIGHT_INTENSITY" ],
+      "requires": ["LIGHTING_CABIN_LIGHT_INTENSITY"],
       "left": {
         "cw": "step:LIGHTING_CABIN_LIGHT_INTENSITY=0.1",
         "ccw": "step:LIGHTING_CABIN_LIGHT_INTENSITY=-0.1",
@@ -210,7 +210,7 @@
       "id": "panel-light",
       "label": "Panel light",
       "speak": "Panel light",
-      "requires": [ "LIGHTING_PANEL_LIGHT_INTENSITY" ],
+      "requires": ["LIGHTING_PANEL_LIGHT_INTENSITY"],
       "left": {
         "cw": "step:LIGHTING_PANEL_LIGHT_INTENSITY=0.1",
         "ccw": "step:LIGHTING_PANEL_LIGHT_INTENSITY=-0.1",
@@ -232,7 +232,7 @@
       "id": "cabin-light-template",
       "label": "Cabin light",
       "speak": "Cabin light",
-      "requires": [ "LIGHTING_CABIN_1", "!LIGHTING_CABIN_LIGHT_INTENSITY" ],
+      "requires": ["LIGHTING_CABIN_1", "!LIGHTING_CABIN_LIGHT_INTENSITY"],
       "left": {
         "cw": "step:LIGHTING_CABIN_1=10:0:100",
         "ccw": "step:LIGHTING_CABIN_1=-10:0:100",
@@ -248,7 +248,7 @@
       "id": "panel-light-template",
       "label": "Panel light",
       "speak": "Panel light",
-      "requires": [ "LIGHTING_PANEL_1", "!LIGHTING_PANEL_LIGHT_INTENSITY" ],
+      "requires": ["LIGHTING_PANEL_1", "!LIGHTING_PANEL_LIGHT_INTENSITY"],
       "left": {
         "cw": "step:LIGHTING_PANEL_1=10:0:100",
         "ccw": "step:LIGHTING_PANEL_1=-10:0:100",
@@ -272,15 +272,19 @@
       "id": "pa24-lights",
       "label": "Lights",
       "speak": "Lights",
-      "requires": [ "SWITCH_LIGHT_RED_TOGGLE", "L:CabinRedLightSwitch" ],
-      "left": { "press": "calc:(L:CabinRedLightSwitch) ! (>L:CabinRedLightSwitch)" },
-      "right": { "press": "calc:(L:CabinFlood1LightSwitch) ! (>L:CabinFlood1LightSwitch)" }
+      "requires": ["SWITCH_LIGHT_RED_TOGGLE", "L:CabinRedLightSwitch"],
+      "left": {
+        "press": "calc:(L:CabinRedLightSwitch) ! (>L:CabinRedLightSwitch)"
+      },
+      "right": {
+        "press": "calc:(L:CabinFlood1LightSwitch) ! (>L:CabinFlood1LightSwitch)"
+      }
     },
     {
       "id": "pa24-spotlight",
       "label": "Portable spotlight",
       "speak": "Portable spotlight",
-      "requires": [ "PORTABLELAMP_DIMMER_DRAG", "L:PortableLamp_Dimmer" ],
+      "requires": ["PORTABLELAMP_DIMMER_DRAG", "L:PortableLamp_Dimmer"],
       "left": {
         "cw": "lvar-step:PortableLamp_Dimmer=5:0:100",
         "ccw": "lvar-step:PortableLamp_Dimmer=-5:0:100",
@@ -350,7 +354,7 @@
       "label": "GNS 530",
       "speak": "G N S five thirty",
       "unit": "gns530",
-      "requires": [ "!RADIO_GPS_530" ],
+      "requires": ["!RADIO_GPS_530"],
       "left": {
         "cw": "input:{unit}_GPS_OUTER=1",
         "ccw": "input:{unit}_GPS_OUTER=-1",
@@ -367,7 +371,7 @@
       "label": "GNS 430",
       "speak": "G N S four thirty",
       "unit": "gns430",
-      "requires": [ "!RADIO_GPS_430" ],
+      "requires": ["!RADIO_GPS_430"],
       "left": {
         "cw": "input:{unit}_GPS_OUTER=1",
         "ccw": "input:{unit}_GPS_OUTER=-1",
@@ -391,16 +395,16 @@
       "label": "GNS 530",
       "speak": "G N S five thirty",
       "unit": "gns530",
-      "requires": [ "RADIO_GPS_530" ],
+      "requires": ["RADIO_GPS_530"],
       "left": {
-        "cw": "step:RADIO_GPS_530=1:-100:100",
-        "ccw": "step:RADIO_GPS_530=-1:-100:100",
+        "cw": "step:RADIO_GPS_530=1:-100000:100000",
+        "ccw": "step:RADIO_GPS_530=-1:-100000:100000",
         "press": "bvar:RADIO_KHZ_PUSH_530_Toggle",
         "release": "bvar:RADIO_KHZ_PUSH_530_Neutral"
       },
       "right": {
-        "cw": "step:RADIO_CRSR_530=1:-100:100",
-        "ccw": "step:RADIO_CRSR_530=-1:-100:100",
+        "cw": "step:RADIO_CRSR_530=1:-100000:100000",
+        "ccw": "step:RADIO_CRSR_530=-1:-100000:100000",
         "press": "bvar:RADIO_CRSR_PUSH_530_Toggle",
         "release": "bvar:RADIO_CRSR_PUSH_530_Neutral"
       }
@@ -410,7 +414,7 @@
       "label": "GNS 430",
       "speak": "G N S four thirty",
       "unit": "gns430",
-      "requires": [ "RADIO_GPS_430" ],
+      "requires": ["RADIO_GPS_430"],
       "left": {
         "cw": "step:RADIO_GPS_430=1:-100:100",
         "ccw": "step:RADIO_GPS_430=-1:-100:100",
@@ -1078,7 +1082,7 @@
       "key": 11,
       "label": "FLC",
       "press": "event:FLIGHT_LEVEL_CHANGE",
-      "requires": [ "*FLC*" ]
+      "requires": ["*FLC*"]
     },
     {
       "id": "fdkey-bc",
@@ -1092,14 +1096,14 @@
       "key": 13,
       "label": "VNV",
       "press": "input:AS1000_PFD_1_VNAV_MODE=1",
-      "requires": [ "AS1000_PFD_1_VNAV_MODE" ]
+      "requires": ["AS1000_PFD_1_VNAV_MODE"]
     },
     {
       "id": "fdkey-vnv-g3x",
       "key": 13,
       "label": "VNV",
       "press": "input:AUTOPILOT_VNAV_MODE=1",
-      "requires": [ "AUTOPILOT_VNAV_MODE" ]
+      "requires": ["AUTOPILOT_VNAV_MODE"]
     },
     {
       "id": "fdkey-up",
