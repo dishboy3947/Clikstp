@@ -1,9 +1,11 @@
 # CLIKSTP
 
 CLIKSTP (pronounced _click-stop_) turns a DOIO KB16 rev2 macropad into a radio and avionics panel for **Microsoft Flight
-Simulator 2024** and **X-Plane 12**. The big knob picks a tool (COM 1, NAV 2, the transponder, a GNS 530, the
+Simulator 2024** and **X-Plane 12**. The main idea to to provide an _inexpensive_ tactile interface to perform some very common actions in GA aircraft _without_ using a mouse or keyboard, which is immensely useful in VR. Interactions like zooming in and out on GPS units, switching the COM or NAV frequencies, or altimeter adjustments are either a simple key press or twist of the encoder knobs.
+
+The big knob picks a tool (COM 1, NAV 2, the transponder, a GNS 530, the
 heading bug...), the two small knobs turn it, and the keys become the GPS buttons of whichever unit you're working.
-Fewer mouse clicks on tiny cockpit knobs, in VR, in turbulence, or just at the desk.
+The result is fewer mouse clicks on tiny cockpit knobs, in VR which can be tougher than normal in turbulence.
 
 This app and associated add-ons/plugins _can_ be utilized without using the macro pad. However, having the ability for tactile feedback in a small form factor without having to hunt for buttons is a fantastic use for a programmable macro pad.
 
@@ -36,3 +38,7 @@ flowchart LR
 
 The app runs in the background (an icon by the clock). It finds the pad and whichever sim is running, works out what
 the loaded aircraft has, and offers only the tools that fit it.
+
+## Disclaimers
+
+- This application is a hobby project and may take some technical tinkering

@@ -87,12 +87,14 @@ public class CarenadoGnsTests
         Assert.DoesNotContain("gns530", offered);
         Assert.DoesNotContain("gns430", offered);
 
-        // The knobs turn with the B: events' _Inc / _Dec, as the cockpit's own do: left = outer ring, right = inner.
+        // A turn adds to the knob's running count
+        // left encoder is the outer ring of the 530 unit
+        // right encoder is the inner ring
         controller.SelectTool(t => t.Id == "gns530-carenado");
         sim.Executed.Clear();
         controller.Handle(new DeviceInput(0, InputKind.Cw));
         controller.Handle(new DeviceInput(1, InputKind.Ccw));
-        Assert.Equal(new[] { "bvar:RADIO_GPS_530_Inc", "bvar:RADIO_CRSR_530_Dec" }, sim.Executed.Select(e => e.ToString()));
+        Assert.Equal(new[] { "step:RADIO_GPS_530=1:-100000:100000", "step:RADIO_CRSR_530=-1:-100000:100000"}, sim.Executed.Select(e => e.ToString()));
 
         // The inner knob's push (CRSR) is a press and a let-go.
         sim.Executed.Clear();

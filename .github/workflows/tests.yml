@@ -1,0 +1,50 @@
+# Runs the test suites on every pull request (when it's opened, and again on each new push to it), on Linux and
+# Windows.
+name: Tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same PR cancels the run still going for the older one.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build everything (without MSFS's SimConnect)
+        run: dotnet build CLIKSTP.sln -c Release -p:ClikstpMsfs=false
+
+      # xunit (Core, Config, X-Plane, audio, tray, setup)
+      - name: Core tests
+        run: dotnet run --project tests/Clikstp.Core.Tests -c Release --no-build
+
+      # The web API and the page's endpoints, against a real server on a free port.
+      - name: Web tests
+        run: dotnet run --project tests/Clikstp.Web.Tests -c Release --no-build
+
+      # The user guide's generator reads all the shipped data with the app's loaders: a broken tools.json, avionics
+      # catalog or settings template fails here.
+      - name: User guide generator
+        if: runner.os == 'Linux'
+        run: dotnet run --project tools/Clikstp.DocGen -c Release --no-build
