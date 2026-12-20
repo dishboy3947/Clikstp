@@ -5,7 +5,7 @@
     no packages: HttpClient and ClientWebSocket are part of .NET. Runs anywhere .NET does (Windows, Mac, Linux).
   -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Clikstp.XPlane</RootNamespace>

@@ -106,6 +106,7 @@ public class SimConnectSearchTests
         Assert.Contains("Microsoft.FlightSimulator.SimConnect.dll", ignored);
         string root = Path.GetDirectoryName(Repo.File(".gitignore"))!;
         var committed = Directory.EnumerateFiles(root, "*SimConnect*.dll", SearchOption.AllDirectories)
+            .Where(f => !f.StartsWith(Path.Combine(root, "artifacts") + Path.DirectorySeparatorChar))   // release builds (git-ignored)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
         Assert.Empty(committed);
     }

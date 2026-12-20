@@ -3,10 +3,10 @@
   <!--
     The local web API: status, live events, config editing and virtual pad input, on 127.0.0.1 only. It talks to the
     app through IAppApi, so it knows nothing about MSFS or the pad and its tests need neither. Kestrel comes from the
-    ASP.NET Core shared framework that ships with .NET 8: no extra packages.
+    ASP.NET Core shared framework that ships with .NET 10: no extra packages.
   -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Clikstp.Web</RootNamespace>

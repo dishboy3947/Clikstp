@@ -3,6 +3,7 @@ obj/
 *.user
 .vs/
 simvarlog-*.txt
+docs/ARCHITECTURE.md
 
 # SimConnect, from the MSFS 2024 SDK: copied into the build output and shipped with binary releases, never committed.
 SimConnect.dll

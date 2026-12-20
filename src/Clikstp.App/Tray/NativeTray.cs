@@ -5,7 +5,7 @@ using System.Runtime.Versioning;
 namespace Clikstp.App.Tray;
 
 /// <summary>
-/// The notification-area icon, straight on the Windows API (no Windows Forms, so the app stays a plain .NET 8 app). It
+/// The notification-area icon, straight on the Windows API (no Windows Forms, so the app stays a plain .NET 10 app). It
 /// owns a hidden window on its own thread, which receives the icon's clicks:
 /// <list type="bullet">
 /// <item>left click: <see cref="TrayCommand.Open"/>; right click: the menu (<see cref="TrayModel.Menu"/>);</item>

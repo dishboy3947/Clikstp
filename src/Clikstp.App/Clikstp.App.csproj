@@ -3,13 +3,13 @@
   <!--
     The CLIKSTP app: one background process that owns the pad, the sim connection, the controller and the
     feedback, and reloads its configuration live. Hosting and the local web API (Clikstp.Web) come from the ASP.NET Core
-    shared framework that ships with .NET 8, so there are no extra packages.
+    shared framework that ships with .NET 10, so there are no extra packages.
   -->
   <PropertyGroup>
     <!-- WinExe: no console window (it lives in the tray). The console and keys switches open one when wanted. -->
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>icons/clikstp.ico</ApplicationIcon>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- 64-bit only with MSFS (SimConnect is); any CPU otherwise (Apple Silicon runs it natively). -->
