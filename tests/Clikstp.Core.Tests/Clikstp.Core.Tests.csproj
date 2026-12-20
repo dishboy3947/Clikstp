@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- xUnit v3 tests. From the solution folder: dotnet test tests/Clikstp.Core.Tests (some tests read data/ and src/ files from the repository). -->
+  <!-- xUnit v3 tests. From the solution folder: dotnet test (some tests read data/ and src/ files from the repository). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Clikstp.Core.Tests</RootNamespace>
@@ -25,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="xunit.v3" Version="4.0.2" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
 </Project>

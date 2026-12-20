@@ -13,7 +13,7 @@ It writes to `artifacts\`:
 - `CLIKSTP-0.9.0-win-x64.zip`: the same files, for people who'd rather unzip (they run `CLIKSTP.exe --setup-msfs` once for the MSFS add-ons)
 - `stage\`: what both contain
 
-Needs the .NET 8 SDK, the MSFS 2024 SDK (for the two SimConnect DLLs, which the script checks are in the build) and
+Needs the .NET 10 SDK, the MSFS 2024 SDK (for the two SimConnect DLLs, which the script checks are in the build) and
 [Inno Setup](https://jrsoftware.org/isinfo.php) 7 (6.3 or later also works) (`-NoInstaller` skips it).
 
 | Switch | What |
@@ -29,7 +29,7 @@ Needs the .NET 8 SDK, the MSFS 2024 SDK (for the two SimConnect DLLs, which the 
 
 | In the install folder | |
 | --- | --- |
-| `CLIKSTP.exe`, `ClikstpRecon.exe` and the .NET 8 runtime | Self-contained: nothing else to install. |
+| `CLIKSTP.exe`, `ClikstpRecon.exe` and the .NET 10 runtime | Self-contained: nothing else to install. |
 | `SimConnect.dll`, `Microsoft.FlightSimulator.SimConnect.dll` | From the MSFS 2024 SDK, unmodified ([THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)). |
 | `defaults\` | The shipped settings, tools and avionics catalog, copied to `%APPDATA%\CLIKSTP` on first run. |
 | `msfs\` | The MSFS add-on packages (bridge, toolbar panel), which setup copies into the sim. |

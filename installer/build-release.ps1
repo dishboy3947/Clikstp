@@ -9,7 +9,7 @@
 
 .NOTES
   Needs, on Windows:
-    - the .NET 8 SDK
+    - the .NET 10 SDK
     - the MSFS 2024 SDK (SimConnect: found through MSFS2024_SDK or C:\MSFS 2024 SDK, as for any build); both SimConnect
       DLLs go out with the release and are checked for below
     - Inno Setup 7 (6.3 or later also works): ISCC.exe on PATH or in its default folder; -NoInstaller skips it

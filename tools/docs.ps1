@@ -4,7 +4,7 @@
   at http://localhost:8000 (rebuilding as you edit), or builds it with -Build (into artifacts\user-guide-site).
 
 .NOTES
-  Needs the .NET 8 SDK and Zensical:  pip install zensical==0.1.5   (the version the docs workflow uses)
+  Needs the .NET 10 SDK and Zensical:  pip install zensical==0.1.5   (the version the docs workflow uses)
   Edit the pages in user-guide\. The ones in user-guide\reference\ are generated: change the data instead
   (tools.json, data\avionics, the settings template), or tools\Clikstp.DocGen, and run this again.
 #>

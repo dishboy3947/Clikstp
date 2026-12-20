@@ -21,12 +21,12 @@ pad (Raw HID) -> RawHidDevice -> ToolController -> MsfsAdapter -> MSFS 2024 (Sim
 | `src/Clikstp.Device`       | HidSharp reader for the pad. Finds it by usage page `0xFF60` / usage `0x61`, reconnects on unplug.                                                                                                                                                                                                                    |
 | `src/Clikstp.Msfs`         | MSFS adapter. `MsfsAdapter` owns the SimConnect connection and routes to its parts: `InputEvents` (input events, writes, steps, client events), `Readouts` (radios, transponder, altimeters), `LVarWatcher` (watched L-vars, SimConnect + bridge poll), `BridgeTransport` (the WASM bridge: batched, paced commands). |
 | `src/Clikstp.XPlane`       | X-Plane 12 adapter (spike) over X-Plane's own web API: commands, datarefs, readouts, aircraft path. No plugin. See [docs/xplane.md](docs/xplane.md).                                                                                                                                                                  |
-| `xplane-panel`             | The in-sim panel for X-Plane 12: a C++ / Dear ImGui plugin (`CLIKSTP/64/win.xpl`...) showing the pad's screen and tools in a native window. See [xplane-panel/README.md](xplane-panel/README.md).                                                                                                                     |
+| `xplane-panel`             | The in-sim panel for X-Plane 12: a C++ / Dear ImGui plugin (`CLIKSTP/64/win.xpl`...) showing the pad's screen and tools in a native window. See [clikstp-xplane-panel repo](https://github.com/dishboy3947/clikstp-xplane-panel).                                                                                     |
 | `src/SimConnect.Stub`      | A do-nothing stand-in for the SDK's SimConnect DLL, used only in builds without MSFS (macOS, Linux).                                                                                                                                                                                                                  |
 | `src/Clikstp.Web`          | The local web API on 127.0.0.1 ([docs/web-api.md](docs/web-api.md)): status, live events (SSE and WebSocket), config read/check/save with ETags, virtual pad input. Talks to the app through `IAppApi`, so it knows nothing about MSFS or the pad.                                                                    |
 | `src/Clikstp.Audio`        | Sound: a note per tool, the tool's name spoken, chimes. Windows built-ins only (PlaySound, SAPI).                                                                                                                                                                                                                     |
 | `src/Clikstp.Recon`        | `ClikstpRecon.exe`: captures each aircraft's input events and L-vars into a collection, and watches what changes as you click in the cockpit.                                                                                                                                                                         |
-| `wasm/ClikstpBridge`       | Our WASM module for the sim: calculator code, L-vars, H-events, B: events. Built with the MSFS SDK; its logic has desktop tests and a fuzz target (see its README).                                                                                                                                                   |
+| `ClikstpBridge`            | Our WASM module for the sim: calculator code, L-vars, H-events, B: events. Built with the MSFS SDK; its logic has desktop tests and a fuzz target. See the [clikstp-wasm repository](https://github.com/dishboy3947/clikstp-wasm).                                                                                    |
 | `firmware/qmk`             | The KB16 rev2 QMK keymap: Raw HID for encoders and all keys, RGB layer on key 1, tool name on the OLED. See [firmware/README.md](firmware/README.md).                                                                                                                                                                 |
 | `data/avionics`            | The avionics catalog: every unit (GNS, GTN, G1000, G3X, G5), its spellings across aircraft, when it's switched on, and its GPS keys. Unit tools and the key router both use it.                                                                                                                                       |
 | `tools/coverage`           | `coverage.py`: predicts every key on every captured aircraft and checks the key-mapping CSV. Report in `docs/coverage/`.                                                                                                                                                                                              |
@@ -50,7 +50,7 @@ from the app's own data by `tools/Clikstp.DocGen`, so they can't drift from what
 
 Prerequesites for building
 
-- dotnet 8 SDK (all operating systems)
+- .NET 10 SDK (all operating systems)
 - SimConnect API DLLs from the MSFS 2024 SDK, usually installed by default in `C:\MSFS 2024 SDK`
 
 SimConnect when running
@@ -88,7 +88,7 @@ Prerequisites for smooth running
    from the controls you work in the cockpit. The log is there too. **http://127.0.0.1:8780/explore** lists the
    loaded aircraft's input events and L-vars live, shows what just changed, sets values, fires any action and
    watches sim values (it replaces InputEventProbe and SimVarWatch). In the sim, the toolbar panel in
-   [msfs-panel](msfs-panel/README.md) shows a compact version: the pad's screen, the encoders and the tools. The API behind it
+   [clikstp-msfs-panel](https://github.com/dishboy3947/clikstp-msfs24-panel) shows a compact version: the pad's screen, the encoders and the tools. The API behind it
    (status, live events, config editing, virtual pad input) is described in [docs/web-api.md](docs/web-api.md).
    Both answer on this computer only.
 
@@ -100,8 +100,8 @@ The same code builds and runs on a Mac for X-Plane 12. MSFS support is left out 
 in `Directory.Build.props` is off when not building on Windows for Windows), and a stand-in SimConnect
 (`src/SimConnect.Stub`) lets the MSFS project compile without the SDK; the app never starts it.
 
-1. Install the .NET 8 SDK (`brew install --cask dotnet-sdk`, or from dot.net). No MSFS SDK needed.
-2. `dotnet run --project src/Clikstp.App -- --console`, or build once and run `dotnet src/Clikstp.App/bin/Debug/net8.0/CLIKSTP.dll`.
+1. Install the .NET 10 SDK (`brew install --cask dotnet-sdk@10`, or from dot.net). No MSFS SDK needed.
+2. `dotnet run --project src/Clikstp.App -- --console`, or build once and run `dotnet src/Clikstp.App/bin/Debug/net10.0/CLIKSTP.dll`.
    A standalone app: `dotnet publish src/Clikstp.App -c Release -r osx-arm64 --self-contained` (Apple Silicon; `osx-x64` for Intel).
 3. Open http://127.0.0.1:8780/ as on Windows. Config lives in the folder the log names at start-up (.NET's
    application-data folder for your user).

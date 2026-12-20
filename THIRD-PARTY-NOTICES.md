@@ -8,7 +8,7 @@ GPL-2.0-or-later ([firmware/README-LICENSE.md](firmware/README-LICENSE.md)). It 
 | Component | Licence | Notes |
 |---|---|---|
 | [HIDSharp](https://www.zer7.com/software/hidsharp) 2.1.0, Copyright 2010-2019 James F. Bellinger | Apache-2.0 | Talks to the pad over USB. Licence text: [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt). |
-| .NET 8 runtime and ASP.NET Core (in a self-contained build) | MIT | Copyright .NET Foundation and Contributors. A self-contained build must also include the runtime's own licence and notices: `LICENSE.txt` and `ThirdPartyNotices.txt` from the .NET install folder, which `installer\build-release.ps1` puts in the release's `licenses\dotnet\`. |
+| .NET 10 runtime and ASP.NET Core (in a self-contained build) | MIT | Copyright .NET Foundation and Contributors. A self-contained build must also include the runtime's own licence and notices: `LICENSE.txt` and `ThirdPartyNotices.txt` from the .NET install folder, which `installer\build-release.ps1` puts in the release's `licenses\dotnet\`. |
 
 Test-only packages (xUnit and its runners, Apache-2.0) are not shipped.
 

@@ -35,9 +35,9 @@ jobs:
     steps:
       - uses: actions/configure-pages@v6
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 8.0.x
+          global-json-file: global.json
       - name: Generate the Reference pages
         run: dotnet run --project tools/Clikstp.DocGen
       - uses: actions/setup-python@v6
